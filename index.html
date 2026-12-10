@@ -126,7 +126,7 @@ tfoot td.tot {
   .sheet { margin: 0 4px 12px; padding: 6px 4px; }
   .title { font-size: 13px; }
   .title u { min-width: 80px; }
-  table { min-width: 1000px; /* Чуть уменьшаем для мобилок */ }
+  table { min-width: 1000px; }
   th, td { font-size: 12px; height: 24px; }
   th.n, td.n { width: 26px; }
   th.nm, td.nm { width: 120px; max-width: 120px; white-space: normal; font-size: 11px; padding: 2px; }
@@ -139,28 +139,37 @@ tfoot td.tot {
   tfoot td { font-size: 11px; }
 }
 
-/* ---------- печать: альбомный A4 ---------- */
+/* =====================================================================
+   ПЕЧАТНЫЙ / PDF-МАКЕТ (альбомный A4, фиксированная ширина)
+   Один и тот же макет используется и для PDF, и для печати,
+   поэтому на телефоне и на компьютере результат одинаковый.
+   ===================================================================== */
+#printRoot{position:fixed;left:-20000px;top:0;width:1084px;background:#fff}
+.prt{width:1084px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif}
+.prt .title{font-size:15px;font-weight:700;margin:0 0 6px;padding:0;text-align:left}
+.prt .title u{min-width:0;padding:0 4px}
+.prt .title .mon{margin-left:10px}
+.prt table{min-width:0;width:100%;table-layout:fixed;border-collapse:collapse}
+.prt th,.prt td{border:1px solid #000;padding:0;font-size:11px;height:19px;text-align:center;vertical-align:middle;background:#fff;position:static}
+.prt th.n,.prt td.n,.prt th.d,.prt td.d,.prt th.tot,.prt td.tot{width:auto;min-width:0}
+.prt th.nm,.prt td.nm{text-align:left;padding:0 4px;white-space:nowrap;overflow:hidden;width:auto;max-width:none;font-size:11px}
+.prt th.itogo{border:0;background:transparent;height:16px;font-size:10px}
+.prt th.tot,.prt td.tot{background:#d6d6d6;font-size:11px}
+.prt td.off{background:#d0d0d0!important}
+.prt tfoot td{font-size:11px;height:20px}
+.prt .dots{display:grid;width:16px;height:16px;gap:0;padding:1px;margin:0 auto}
+.prt .dots i{width:4.5px;height:4.5px}
+.prt .dots i.ex{border-width:1px}
+.prt .legend{font-size:10px;margin-top:5px}
+.prt .curator{font-size:14px;margin-top:12px}
+
 @page{size:A4 landscape;margin:7mm}
 @media print{
   html,body{background:#fff}
-  .noprint{display:none!important}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .sheet{margin:0;padding:0;box-shadow:none;border-radius:0}
-  .tablewrap{overflow:visible}
-  table{min-width:0;width:100%;table-layout:fixed}
-  th,td{font-size:8.5pt;height:6.2mm;vertical-align:middle}
-  th.n,td.n{width:3.6%}
-  th.nm,td.nm{width:22%;overflow:hidden}
-  th.d,td.d{width:2.2%;min-width:0}
-  th.tot,td.tot{width:2.9%}
-  td.n,td.nm,th.n,th.nm{position:static}
-  .dots{width:16px; height:16px; gap:0; padding:1px;}
-  .dots i{width:3.6px;height:3.6px}
-  .dots i.ex{border-width:1px}
-  .title{font-size:12pt;margin:0 0 3mm}
-  .curator{font-size:12pt;margin-top:5mm}
-  .legend{font-size:8pt}
-  tfoot td { font-size: 9pt; }
+  body > *{display:none!important}
+  body > #printRoot{display:block!important;position:static!important;left:auto!important;width:auto!important}
+  .prt{width:100%;page-break-inside:avoid;break-inside:avoid}
 }
 </style>
 </head>
@@ -176,11 +185,11 @@ tfoot td.tot {
   <select id="selMonth"></select>
   <select id="selYear"></select>
   <button class="nav" id="next" aria-label="Следующий месяц">›</button>
-  
+
   <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
     <button class="primary" id="btnExcel" style="background:#16a34a; border-color:#16a34a;">📥 Скачать Excel</button>
     <button class="primary" id="btnPDF" style="background:#4f46e5; border-color:#4f46e5;">📄 Скачать PDF</button>
-    <button class="primary" id="btnPrint" title="Обычная печать">🖨 Печать</button>
+    <button class="primary" id="btnPrint" title="Печать (альбомная ориентация)">🖨 Печать</button>
   </div>
 </div>
 
@@ -231,12 +240,15 @@ tfoot td.tot {
   </div>
 </section>
 
-<div class="sheet" id="sheet">
+<div class="sheet noprint" id="sheet">
   <div class="title">Ведомость посещаемости группы <u>ПКС 7-24</u> курс <u>3</u><span class="mon" id="monTitle"></span></div>
   <div class="tablewrap"><table id="tbl"></table></div>
   <div class="legend"><span><i></i>неуважительно</span><span><i class="ex"></i>уважительно</span></div>
   <div class="curator">Куратор ____________________ Молдошова Г.М.</div>
 </div>
+
+<!-- Скрытый макет для PDF и печати (альбомный A4) -->
+<div id="printRoot" aria-hidden="true"></div>
 
 <dialog id="dlgCell">
   <h3 id="cellTitle"></h3>
@@ -273,7 +285,7 @@ const FIREBASE_CONFIG = {
 };
 
 const GROUP_ID = "PKS-7-24";
-const MAX_PAIRS = 8; 
+const MAX_PAIRS = 8;
 
 const STUDENTS = [
   "Апсаматов Байэл Арзыматович",
@@ -397,7 +409,7 @@ function toast(msg, undo) {
 function dotsHtml(n, e) {
   if (!n) return "";
   let h = '<div class="dots">';
-  const pos = DICE_POS[n] || DICE_POS[8]; 
+  const pos = DICE_POS[n] || DICE_POS[8];
   for (let k = 0; k < n; k++) {
     const p = pos[k] || [2,2];
     const isEx = k >= (n - e);
@@ -405,12 +417,21 @@ function dotsHtml(n, e) {
   }
   return h + "</div>";
 }
-function renderTable() {
+
+/* Общая разметка таблицы (для экрана, PDF и печати) */
+function tableInner(forPrint) {
   const dim = daysIn(S.year, S.month);
-  let h = '<thead><tr><th class="n" rowspan="2">№</th><th class="nm" rowspan="2">ФИО</th>';
+  let h = "";
+  if (forPrint) {
+    // фиксированная ширина служебных колонок, дни делят остаток поровну
+    h += '<colgroup><col style="width:28px"><col style="width:205px">';
+    for (let d = 1; d <= 31; d++) h += "<col>";
+    h += '<col style="width:42px"><col style="width:42px"></colgroup>';
+  }
+  h += '<thead><tr><th class="n" rowspan="2">№</th><th class="nm" rowspan="2">ФИО</th>';
   for (let d = 1; d <= 31; d++) h += `<th class="d" rowspan="2">${d}</th>`;
   h += '<th class="itogo" colspan="2">итого (часы)</th></tr><tr><th class="tot">ув.</th><th class="tot">неув.</th></tr></thead><tbody>';
-  
+
   let totalEx = 0, totalUn = 0;
 
   STUDENTS.forEach((name, i) => {
@@ -424,33 +445,49 @@ function renderTable() {
     }
     r += `<td class="tot">${toHours(ex)}</td><td class="tot">${toHours(un)}</td></tr>`;
     h += r;
-    
+
     totalEx += ex;
     totalUn += un;
   });
-  
+
   h += '</tbody><tfoot><tr>';
   h += '<td colspan="33" style="text-align:right; padding-right:12px; border-right:0;">ВСЕГО ПО ГРУППЕ (часы):</td>';
   h += `<td class="tot" style="border-left:0;">${toHours(totalEx)}</td>`;
   h += `<td class="tot">${toHours(totalUn)}</td>`;
   h += '</tr></tfoot>';
+  return h;
+}
+function monthTitleText() { return `за ${MONTHS[S.month].toLowerCase()} ${S.year} г.`; }
 
-  $("tbl").innerHTML = h;
+function renderTable() {
+  $("tbl").innerHTML = tableInner(false);
   $("sheet").classList.toggle("canedit", canEdit());
-  $("monTitle").textContent = `за ${MONTHS[S.month].toLowerCase()} ${S.year} г.`;
+  $("monTitle").textContent = monthTitleText();
+}
+
+/* ---------------- макет для PDF / печати ---------------- */
+function buildPrintRoot() {
+  $("printRoot").innerHTML =
+    '<div class="prt">' +
+      `<div class="title">Ведомость посещаемости группы <u>ПКС 7-24</u> курс <u>3</u><span class="mon">${monthTitleText()}</span></div>` +
+      `<table>${tableInner(true)}</table>` +
+      '<div class="legend"><span><i></i>неуважительно</span><span><i class="ex"></i>уважительно</span></div>' +
+      '<div class="curator">Куратор ____________________ Молдошова Г.М.</div>' +
+    '</div>';
+  return $("printRoot").firstElementChild;
 }
 
 /* ---------------- панели ---------------- */
 function keepScroll(el, fn) { const t = el.scrollTop; fn(); el.scrollTop = t; }
 function renderExList() {
-  S.pendingEx = {}; 
+  S.pendingEx = {};
   keepScroll($("listEx"), () => {
     let h = "";
     STUDENTS.forEach((name, i) => {
       const c = cell(i, S.day);
       if (!c.n) return;
-      S.pendingEx[i] = c.e || 0; 
-      
+      S.pendingEx[i] = c.e || 0;
+
       h += `<div class="item" style="cursor:default" data-i="${i}"><span class="num">${i + 1}</span><span class="nm">${name}<br><small style="color:#777">пропущено пар: ${c.n}</small></span>
         <div class="stepper"><button data-a="m">−</button><b>${c.e || 0}</b><button data-a="p">+</button></div>
         <button class="btn" data-a="all" style="height:40px;padding:0 10px">Все</button></div>`;
@@ -489,31 +526,71 @@ function gotoMonth(y, m) {
   loadMonth();
 }
 
-/* Экспорт в Excel */
+/* ---------------- Экспорт в Excel ----------------
+   Точки выводятся текстовыми символами: ● — неуважительно, ○ — уважительно.
+   Если пар больше 4, символы переносятся на вторую строку внутри ячейки.
+   Файл сразу настроен на альбомную ориентацию и печать на одну страницу. */
+function xlsDots(n, e) {
+  if (!n) return "";
+  const s = "●".repeat(n - e) + "○".repeat(e);
+  const per = n > 4 ? Math.ceil(n / 2) : n;
+  return [s.slice(0, per), s.slice(per)].filter(Boolean).join('<br style="mso-data-placement:same-cell">');
+}
 function exportExcel() {
   const dim = daysIn(S.year, S.month);
-  let html = '<table border="1"><thead><tr><th>№</th><th>ФИО</th>';
+  const cols = 2 + dim + 2;
+  const sheetName = MONTHS[S.month];
+
+  let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">';
+  html += '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>';
+  html += `<x:Name>${sheetName}</x:Name><x:WorksheetOptions>`;
+  html += '<x:FitToPage/><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>1</x:FitHeight><x:ValidPrinterInfo/><x:PaperSizeIndex>9</x:PaperSizeIndex></x:Print>';
+  html += '<x:PageSetup><x:Layout x:Orientation="Landscape"/></x:PageSetup>';
+  html += '<x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->';
+  html += '<style>';
+  html += '@page{mso-page-orientation:landscape;margin:.4in .3in .4in .3in}';
+  html += 'table{border-collapse:collapse}';
+  html += 'td,th{border:.5pt solid #000;font-family:Arial,sans-serif;font-size:9pt;text-align:center;vertical-align:middle;white-space:normal}';
+  html += 'th{font-weight:bold;background:#f0f0f0}';
+  html += 'td.dot{font-size:8pt;height:34px;line-height:11pt}';
+  html += 'td.nm{text-align:left;white-space:nowrap;padding-left:4px}';
+  html += 'td.tot,th.tot{background:#d6d6d6;font-weight:bold}';
+  html += 'td.noborder{border:none;text-align:left}';
+  html += '</style></head><body><table>';
+
+  // ширина колонок
+  html += '<col style="width:30px"><col style="width:260px">';
+  for (let d = 1; d <= dim; d++) html += '<col style="width:38px">';
+  html += '<col style="width:60px"><col style="width:60px">';
+
+  // заголовок
+  html += `<tr><td class="noborder" colspan="${cols}" style="font-size:12pt;font-weight:bold;border:none;text-align:left">Ведомость посещаемости группы ПКС 7-24, курс 3 — ${monthTitleText()}</td></tr>`;
+  html += `<tr><td class="noborder" colspan="${cols}" style="border:none;text-align:left">● — неуважительная причина, ○ — уважительная. Итого в часах (1 пара = 2 часа).</td></tr>`;
+
+  html += '<tr><th>№</th><th>ФИО</th>';
   for (let d = 1; d <= dim; d++) html += `<th>${d}</th>`;
-  html += '<th>Ув. (часы)</th><th>Неув. (часы)</th></tr></thead><tbody>';
-  
+  html += '<th class="tot">ув. (ч)</th><th class="tot">неув. (ч)</th></tr>';
+
   let totalEx = 0, totalUn = 0;
 
   STUDENTS.forEach((name, i) => {
     let ex = 0, un = 0;
-    html += `<tr><td>${i + 1}</td><td>${name}</td>`;
+    html += `<tr><td>${i + 1}</td><td class="nm">${name}</td>`;
     for (let d = 1; d <= dim; d++) {
       const c = cell(i, d);
       ex += c.e || 0;
       un += (c.n || 0) - (c.e || 0);
-      html += `<td>${c.n ? c.n : ''}</td>`;
+      html += `<td class="dot">${xlsDots(c.n || 0, c.e || 0)}</td>`;
     }
-    html += `<td>${toHours(ex)}</td><td>${toHours(un)}</td></tr>`;
+    html += `<td class="tot">${toHours(ex)}</td><td class="tot">${toHours(un)}</td></tr>`;
     totalEx += ex;
     totalUn += un;
   });
-  
-  html += `<tr><td colspan="${2 + dim}" align="right"><b>ВСЕГО ПО ГРУППЕ:</b></td><td><b>${toHours(totalEx)}</b></td><td><b>${toHours(totalUn)}</b></td></tr>`;
-  html += '</tbody></table>';
+
+  html += `<tr><td colspan="${2 + dim}" style="text-align:right;font-weight:bold;background:#e5e7eb">ВСЕГО ПО ГРУППЕ (часы):</td>`;
+  html += `<td class="tot" style="background:#d1d5db">${toHours(totalEx)}</td><td class="tot" style="background:#d1d5db">${toHours(totalUn)}</td></tr>`;
+  html += `<tr><td class="noborder" colspan="${cols}" style="border:none;text-align:left;height:30px;font-weight:bold">Куратор ____________________ Молдошова Г.М.</td></tr>`;
+  html += '</table></body></html>';
 
   const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -523,56 +600,54 @@ function exportExcel() {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-/* Скачивание PDF */
+/* ---------------- Скачивание PDF (альбомный A4, одна страница) ---------------- */
 function exportPDF() {
   const btn = $("btnPDF");
   const orig = btn.innerText;
   btn.innerText = "Генерация...";
   btn.disabled = true;
 
-  const element = $("sheet");
-  // Временно расширяем контейнер для корректного захвата
-  const wrap = element.querySelector('.tablewrap');
-  const oldOverflow = wrap.style.overflow;
-  wrap.style.overflow = 'visible';
-  
+  const element = buildPrintRoot();
+
   const opt = {
-    margin: 5,
+    margin: [5, 5, 5, 5],
     filename: `Журнал_${GROUP_ID}_${monthKey()}.pdf`,
     image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 1100, backgroundColor: '#ffffff' },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
   };
 
-  html2pdf().set(opt).from(element).save().then(() => {
-    wrap.style.overflow = oldOverflow;
-    btn.innerText = orig;
-    btn.disabled = false;
-  }).catch(err => {
-    wrap.style.overflow = oldOverflow;
-    btn.innerText = orig;
-    btn.disabled = false;
+  const done = () => { btn.innerText = orig; btn.disabled = false; };
+  html2pdf().set(opt).from(element).save().then(done).catch(err => {
+    done();
     toast("Ошибка при создании PDF");
   });
 }
+
+/* ---------------- Печать (альбомный A4) ---------------- */
+function doPrint() {
+  buildPrintRoot();
+  window.print();
+}
+window.addEventListener("beforeprint", buildPrintRoot);
 
 function init() {
   $("selMonth").innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
   let ys = ""; for (let y = now.getFullYear() - 2; y <= now.getFullYear() + 4; y++) ys += `<option>${y}</option>`;
   $("selYear").innerHTML = ys;
   $("selMonth").value = S.month; $("selYear").value = S.year;
-  
+
   $("selStudent").innerHTML = '<option value="">-- Выберите студента --</option>' + STUDENTS.map((name, i) => `<option value="${i}">${name}</option>`).join("");
 
   $("selMonth").onchange = () => gotoMonth(S.year, +$("selMonth").value);
   $("selYear").onchange = () => gotoMonth(+$("selYear").value, S.month);
   $("prev").onclick = () => gotoMonth(S.year, S.month - 1);
   $("next").onclick = () => gotoMonth(S.year, S.month + 1);
-  
-  $("btnPrint").onclick = () => window.print();
+
+  $("btnPrint").onclick = doPrint;
   $("btnExcel").onclick = exportExcel;
   $("btnPDF").onclick = exportPDF;
 
@@ -594,8 +669,8 @@ function init() {
   $("listEx").addEventListener("click", e => {
     const b = e.target.closest("button"); const it = e.target.closest(".item"); if (!b || !it) return;
     const i = +it.dataset.i;
-    const c = cell(i, S.day); 
-    let ex = S.pendingEx[i] || 0; 
+    const c = cell(i, S.day);
+    let ex = S.pendingEx[i] || 0;
 
     if (b.dataset.a === "p") ex = Math.min(c.n, ex + 1);
     else if (b.dataset.a === "m") ex = Math.max(0, ex - 1);
@@ -611,7 +686,7 @@ function init() {
       const i = +iStr;
       const c = cell(i, S.day);
       const pending = S.pendingEx[i];
-      
+
       if (pending !== (c.e || 0)) {
         changes.push({ i, d: S.day, n: c.n, e: pending });
       }
