@@ -450,7 +450,7 @@ function tableInner(forPrint) {
   });
 
   h += '</tbody><tfoot><tr>';
-  h += '<td colspan="33" style="text-align:right; padding-right:12px; border-right:0;">ВСЕГО ПО ГРУППЕ (часы):</td>';
+  h += '<td colspan="33" style="text-align:right; padding-right:12px; border-right:0;"></td>';
   h += `<td class="tot" style="border-left:0;">${toHours(totalEx)}</td>`;
   h += `<td class="tot">${toHours(totalUn)}</td>`;
   h += '</tr></tfoot>';
@@ -470,7 +470,7 @@ function buildPrintRoot() {
     '<div class="prt">' +
       `<div class="title">Ведомость посещаемости группы <u>ПКС 7-24</u> курс <u>3</u><span class="mon">${monthTitleText()}</span></div>` +
       `<table>${tableInner(true)}</table>` +
-      '<div class="legend"><span><i></i>пропущено пар (1 точка = 1 пара)</span><span>Итого в часах (1 пара = 2 ч.)</span></div>' +
+      '<div class="legend"><span><i></i></span><span>Итого в часах (1 пара = 2 ч.)</span></div>' +
       '<div class="curator">Куратор ____________________ Молдошова Г.М.</div>' +
     '</div>';
   return $("printRoot").firstElementChild;
