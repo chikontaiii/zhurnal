@@ -19,7 +19,7 @@ button{cursor:pointer}
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px}
 .controls select,.controls button{height:42px;border-radius:10px;border:1px solid #c5cbd3;background:#fff;padding:0 12px}
 .controls .nav{width:42px;padding:0;font-size:22px}
-.controls .primary{background:#2563eb;color:#fff;border-color:#2563eb;margin-left:auto}
+.controls .primary{background:#2563eb;color:#fff;border-color:#2563eb}
 .banner{margin:0 14px 10px;padding:10px 12px;border-radius:10px;background:#fff7e0;border:1px solid #f0d58a;font-size:14px}
 .banner.err{background:#fde8e8;border-color:#f3b0b0}
 
@@ -28,29 +28,24 @@ button{cursor:pointer}
 .tabs button{flex:1;padding:13px 8px;border:0;background:#f3f4f6;font-weight:600;border-bottom:3px solid transparent}
 .tabs button.on{background:#fff;border-bottom-color:#2563eb;color:#2563eb}
 .pane{padding:12px 14px 14px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.row label{font-size:14px;color:#444}
-.row input[type=date],.row input[type=search]{height:42px;border:1px solid #c5cbd3;border-radius:10px;padding:0 10px;background:#fff}
-.row input[type=search]{flex:1;min-width:140px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:14px;color:#444}
+.field input,.field select{height:42px;border-radius:10px;border:1px solid #c5cbd3;padding:0 10px;width:100%;background:#fff}
 .list{max-height:42vh;overflow:auto;border:1px solid #e1e5ea;border-radius:10px;-webkit-overflow-scrolling:touch}
 .item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid #eef0f3;font-size:15px;cursor:pointer;user-select:none}
 .item:last-child{border-bottom:0}
-.item.sel{background:#dbeafe}
 .item input{width:22px;height:22px;flex:none}
 .item .nm{flex:1}
 .item .num{color:#888;width:22px;text-align:right;flex:none;font-size:13px}
-.badge{font-size:12px;background:#ef4444;color:#fff;border-radius:99px;padding:2px 8px}
-.pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.pairs button{height:54px;border-radius:12px;border:0;background:#2563eb;color:#fff;font-size:20px;font-weight:700}
-.pairs button:disabled{background:#b6c2d9}
-.hint{font-size:13px;color:#666;margin:6px 0}
 .stepper{display:flex;align-items:center;gap:8px}
 .stepper button{width:40px;height:40px;border-radius:10px;border:1px solid #c5cbd3;background:#fff;font-size:20px}
 .stepper b{min-width:22px;text-align:center;font-size:17px}
-.btn{height:42px;border-radius:10px;border:1px solid #c5cbd3;background:#fff;padding:0 14px}
+.btn{height:42px;border-radius:10px;border:1px solid #c5cbd3;background:#fff;padding:0 14px;display:inline-flex;align-items:center;justify-content:center}
 .btn.green{background:#16a34a;color:#fff;border-color:#16a34a}
 .btn.red{background:#fff;color:#dc2626;border-color:#dc2626}
+.btn-submit{width:100%;height:46px;background:#9f1239;color:#fff;border:none;font-weight:600;border-radius:10px;margin-top:6px;font-size:15px}
 .empty{padding:16px;text-align:center;color:#777;font-size:14px}
+.hint{font-size:13px;color:#666;margin:6px 0}
 
 dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,380px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -71,7 +66,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .title .mon{margin-left:14px}
 .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;min-width:1400px;width:100%}
-th,td{border:1px solid #000;padding:0;text-align:center;font-size:15px;height:30px;background:#fff}
+th,td{border:1px solid #000;padding:0;text-align:center;font-size:15px;height:30px;background:#fff;vertical-align:middle}
 th{font-weight:700}
 th.nm,td.nm{text-align:left;padding:0 4px;white-space:nowrap}
 th.n,td.n{width:34px}
@@ -84,9 +79,30 @@ th.itogo{border:0;background:transparent;font-size:12px;height:18px;text-align:c
 td.n,td.nm{position:sticky;background:#fff;z-index:2}
 th.n,th.nm{position:sticky;background:#fff;z-index:3}
 .n{left:0}.nm{left:34px}
-.dots{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:2px;padding:1px 2px;width:100%}
-.dots i{display:block;width:6px;height:6px;border-radius:50%;background:#000}
-.dots i.ex{background:transparent;border:1.4px solid #000}
+
+/* Точки в виде кубиков */
+.dots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 1px;
+  width: 22px;
+  height: 22px;
+  margin: 0 auto;
+  padding: 2px;
+}
+.dots i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #000;
+  margin: auto;
+}
+.dots i.ex {
+  background: transparent;
+  border: 1.2px solid #000;
+}
 .legend{font-size:12px;margin-top:6px;color:#333;display:flex;gap:14px;align-items:center}
 .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#000;vertical-align:middle;margin-right:4px}
 .legend i.ex{background:transparent;border:1.4px solid #000}
@@ -101,13 +117,13 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
   .sheet{margin:0;padding:0;box-shadow:none;border-radius:0}
   .tablewrap{overflow:visible}
   table{min-width:0;width:100%;table-layout:fixed}
-  th,td{font-size:8.5pt;height:6.2mm}
+  th,td{font-size:8.5pt;height:6.2mm;vertical-align:middle}
   th.n,td.n{width:3.6%}
   th.nm,td.nm{width:22%;overflow:hidden}
   th.d,td.d{width:2.2%;min-width:0}
   th.tot,td.tot{width:2.9%}
   td.n,td.nm,th.n,th.nm{position:static}
-  .dots{gap:1px}
+  .dots{width:16px; height:16px; gap:0; padding:1px;}
   .dots i{width:3.6px;height:3.6px}
   .dots i.ex{border-width:1px}
   .title{font-size:12pt;margin:0 0 3mm}
@@ -128,7 +144,11 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
   <select id="selMonth"></select>
   <select id="selYear"></select>
   <button class="nav" id="next" aria-label="Следующий месяц">›</button>
-  <button class="primary" id="btnPrint">🖨 Печать</button>
+  
+  <div style="margin-left:auto; display:flex; gap:8px;">
+    <button class="primary" id="btnExcel" style="background:#16a34a; border-color:#16a34a;">📥 Скачать Excel</button>
+    <button class="primary" id="btnPrint" title="При сохранении в PDF выберите альбомную ориентацию">🖨 PDF / Печать</button>
+  </div>
 </div>
 
 <div class="banner noprint" id="banner" hidden></div>
@@ -139,24 +159,37 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
     <button id="tabEx">Уважительные</button>
   </div>
 
+  <!-- Форма добавления пропуска (компактная) -->
   <div class="pane" id="paneMark">
-    <div class="row">
-      <label for="dateA">Дата:</label>
+    <div class="field">
+      <label for="selStudent">Студент</label>
+      <select id="selStudent">
+        <option value="">-- Выберите студента --</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="dateA">Дата пропуска</label>
       <input type="date" id="dateA">
-      <input type="search" id="search" placeholder="Поиск по фамилии…">
     </div>
-    <div class="list" id="listMark"></div>
-    <div class="hint">1) Выберите отсутствующих  2) Нажмите, сколько пар пропущено</div>
-    <div class="row" style="margin:6px 0 0;justify-content:space-between">
-      <span id="selCount" class="hint" style="margin:0">Выбрано: 0</span>
-      <button class="btn" id="btnClearSel">Сбросить выбор</button>
+    <div class="field">
+      <label for="selPairs">Пара (1-8)</label>
+      <select id="selPairs">
+        <option value="1">1 пара</option>
+        <option value="2">2 пары</option>
+        <option value="3">3 пары</option>
+        <option value="4">4 пары</option>
+        <option value="5">5 пар</option>
+        <option value="6">6 пар</option>
+        <option value="7">7 пар</option>
+        <option value="8">8 пар</option>
+      </select>
     </div>
-    <div class="pairs" id="pairs"></div>
+    <button class="btn-submit" id="btnAddSkip">Добавить пропуск</button>
   </div>
 
   <div class="pane" id="paneEx" hidden>
-    <div class="row">
-      <label for="dateB">Дата:</label>
+    <div class="field">
+      <label for="dateB">Дата</label>
       <input type="date" id="dateB">
     </div>
     <div class="hint">Здесь только те, кто пропустил в выбранный день. Укажите, сколько пар из них уважительные (○).</div>
@@ -165,7 +198,7 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
 </section>
 
 <div class="sheet" id="sheet">
-  <div class="title">Ведомость посещаемости группы <u>ПКС 7-24</u> курс <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u><span class="mon" id="monTitle"></span></div>
+  <div class="title">Ведомость посещаемости группы <u>ПКС 7-24</u> курс <u>3</u><span class="mon" id="monTitle"></span></div>
   <div class="tablewrap"><table id="tbl"></table></div>
   <div class="legend"><span><i></i>неуважительно</span><span><i class="ex"></i>уважительно</span></div>
   <div class="curator">Куратор ____________________ Молдошова Г.М.</div>
@@ -197,9 +230,6 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
 <script>
 /* =====================================================================
    НАСТРОЙКИ
-   Чтобы данные хранились в облаке (общие для всех устройств) —
-   вставьте сюда конфиг Firebase (см. README.md). Если оставить пустым,
-   журнал работает в локальном режиме (данные только в этом браузере).
    ===================================================================== */
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDraX1qQcjWsxg3mSpgbYf2aFp85vNCbsY",
@@ -243,12 +273,24 @@ const STUDENTS = [
 ];
 const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 
+/* Раскладка точек как на кубиках (1-8) */
+const DICE_POS = {
+  1: [[2,2]],
+  2: [[2,1], [2,3]],
+  3: [[1,2], [2,1], [2,3]],
+  4: [[1,1], [1,3], [3,1], [3,3]],
+  5: [[1,1], [1,3], [2,2], [3,1], [3,3]],
+  6: [[1,1], [1,3], [2,1], [2,3], [3,1], [3,3]],
+  7: [[1,1], [1,3], [2,1], [2,2], [2,3], [3,1], [3,3]],
+  8: [[1,1], [1,2], [1,3], [2,1], [2,3], [3,1], [3,2], [3,3]]
+};
+
 /* ---------------- состояние ---------------- */
 const USE_FB = !!FIREBASE_CONFIG.apiKey;
 let db = null, auth = null, user = null, unsub = null;
 const now = new Date();
-const S = { year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), data: {}, sel: new Set(), tab: "mark", loadErr: "" };
-let cellEdit = null, undoFn = null, toastTimer = null;
+const S = { year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), data: {}, tab: "mark", loadErr: "" };
+let cellEdit = null, toastTimer = null;
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
@@ -271,7 +313,7 @@ async function initFirebase() {
   auth.onAuthStateChanged(u => { user = u; renderAll(); });
 }
 function loadMonth() {
-  S.sel.clear(); S.loadErr = "";
+  S.loadErr = "";
   if (unsub) { unsub(); unsub = null; }
   if (USE_FB && !db) { S.data = {}; }
   else if (USE_FB) {
@@ -317,9 +359,14 @@ function toast(msg, undo) {
 
 /* ---------------- рендер таблицы ---------------- */
 function dotsHtml(n, e) {
+  if (!n) return "";
   let h = '<div class="dots">';
-  for (let k = 0; k < n - e; k++) h += "<i></i>";
-  for (let k = 0; k < e; k++) h += '<i class="ex"></i>';
+  const pos = DICE_POS[n] || DICE_POS[8]; // запасной вариант
+  for (let k = 0; k < n; k++) {
+    const p = pos[k] || [2,2];
+    const isEx = k >= (n - e);
+    h += `<i class="${isEx ? 'ex' : ''}" style="grid-row:${p[0]};grid-column:${p[1]}"></i>`;
+  }
   return h + "</div>";
 }
 function renderTable() {
@@ -334,7 +381,7 @@ function renderTable() {
       if (d > dim) { r += '<td class="d off"></td>'; continue; }
       const c = cell(i, d);
       ex += c.e || 0; un += (c.n || 0) - (c.e || 0);
-      r += `<td class="d" data-i="${i}" data-d="${d}">${c.n ? dotsHtml(c.n, c.e || 0) : ""}</td>`;
+      r += `<td class="d" data-i="${i}" data-d="${d}">${dotsHtml(c.n, c.e || 0)}</td>`;
     }
     r += `<td class="tot">${ex || ""}</td><td class="tot">${un || ""}</td></tr>`;
     h += r;
@@ -346,20 +393,6 @@ function renderTable() {
 
 /* ---------------- панели ---------------- */
 function keepScroll(el, fn) { const t = el.scrollTop; fn(); el.scrollTop = t; }
-function renderMarkList() {
-  const q = $("search").value.trim().toLowerCase();
-  keepScroll($("listMark"), () => {
-    let h = "";
-    STUDENTS.forEach((name, i) => {
-      if (q && !name.toLowerCase().includes(q)) return;
-      const c = cell(i, S.day), on = S.sel.has(i);
-      h += `<label class="item${on ? " sel" : ""}" data-i="${i}"><span class="num">${i + 1}</span><input type="checkbox" ${on ? "checked" : ""}><span class="nm">${name}</span>${c.n ? `<span class="badge">${c.n}</span>` : ""}</label>`;
-    });
-    $("listMark").innerHTML = h || '<div class="empty">Никого не найдено</div>';
-  });
-  $("selCount").textContent = "Выбрано: " + S.sel.size;
-  document.querySelectorAll("#pairs button").forEach(b => b.disabled = !S.sel.size);
-}
 function renderExList() {
   keepScroll($("listEx"), () => {
     let h = "";
@@ -380,7 +413,7 @@ function renderPanel() {
   const v = dateStr(S.day), mn = dateStr(1), mx = dateStr(daysIn(S.year, S.month));
   ["dateA", "dateB"].forEach(id => { const el = $(id); el.min = mn; el.max = mx; el.value = v; });
   if (!canEdit()) return;
-  if (S.tab === "mark") renderMarkList(); else renderExList();
+  if (S.tab === "ex") renderExList();
 }
 function renderAuth() {
   const b = $("btnAuth");
@@ -388,7 +421,7 @@ function renderAuth() {
   else { b.hidden = false; b.textContent = user ? "Выйти" : "Войти"; $("who").textContent = user ? user.email : "просмотр"; }
   const bn = $("banner");
   if (S.loadErr) { bn.hidden = false; bn.className = "banner err noprint"; bn.textContent = S.loadErr; }
-  else if (!USE_FB) { bn.hidden = false; bn.className = "banner noprint"; bn.textContent = "Локальный режим: данные хранятся только в этом браузере. Чтобы они были общими на всех устройствах, подключите Firebase (инструкция в README.md)."; }
+  else if (!USE_FB) { bn.hidden = false; bn.className = "banner noprint"; bn.textContent = "Локальный режим: данные хранятся только в этом браузере."; }
   else bn.hidden = true;
 }
 function renderAll() { renderAuth(); renderTable(); renderPanel(); }
@@ -404,40 +437,69 @@ function gotoMonth(y, m) {
   loadMonth();
 }
 
+/* Экспорт в Excel */
+function exportExcel() {
+  const dim = daysIn(S.year, S.month);
+  let html = '<table border="1"><thead><tr><th>№</th><th>ФИО</th>';
+  for (let d = 1; d <= dim; d++) html += `<th>${d}</th>`;
+  html += '<th>Ув.</th><th>Неув.</th></tr></thead><tbody>';
+  
+  STUDENTS.forEach((name, i) => {
+    let ex = 0, un = 0;
+    html += `<tr><td>${i + 1}</td><td>${name}</td>`;
+    for (let d = 1; d <= dim; d++) {
+      const c = cell(i, d);
+      ex += c.e || 0;
+      un += (c.n || 0) - (c.e || 0);
+      html += `<td>${c.n ? c.n : ''}</td>`;
+    }
+    html += `<td>${ex || ''}</td><td>${un || ''}</td></tr>`;
+  });
+  html += '</tbody></table>';
+
+  const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Журнал_${GROUP_ID}_${monthKey()}.xls`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 function init() {
   $("selMonth").innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
   let ys = ""; for (let y = now.getFullYear() - 2; y <= now.getFullYear() + 4; y++) ys += `<option>${y}</option>`;
   $("selYear").innerHTML = ys;
   $("selMonth").value = S.month; $("selYear").value = S.year;
-  $("pairs").innerHTML = Array.from({ length: MAX_PAIRS }, (_, k) => `<button data-p="${k + 1}">${k + 1}</button>`).join("");
+  
+  // Заполняем список студентов
+  $("selStudent").innerHTML = '<option value="">-- Выберите студента --</option>' + STUDENTS.map((name, i) => `<option value="${i}">${name}</option>`).join("");
 
   $("selMonth").onchange = () => gotoMonth(S.year, +$("selMonth").value);
   $("selYear").onchange = () => gotoMonth(+$("selYear").value, S.month);
   $("prev").onclick = () => gotoMonth(S.year, S.month - 1);
   $("next").onclick = () => gotoMonth(S.year, S.month + 1);
+  
   $("btnPrint").onclick = () => window.print();
+  $("btnExcel").onclick = exportExcel;
 
   $("tabMark").onclick = () => { S.tab = "mark"; renderPanel(); };
   $("tabEx").onclick = () => { S.tab = "ex"; renderPanel(); };
   ["dateA", "dateB"].forEach(id => $(id).onchange = e => { const v = e.target.value; if (v) setDay(+v.slice(8, 10)); });
-  $("search").oninput = renderMarkList;
-  $("btnClearSel").onclick = () => { S.sel.clear(); renderMarkList(); };
 
-  $("listMark").addEventListener("change", e => {
-    const it = e.target.closest(".item"); if (!it) return;
-    const i = +it.dataset.i; e.target.checked ? S.sel.add(i) : S.sel.delete(i);
-    it.classList.toggle("sel", e.target.checked);
-    $("selCount").textContent = "Выбрано: " + S.sel.size;
-    document.querySelectorAll("#pairs button").forEach(b => b.disabled = !S.sel.size);
-  });
-
-  $("pairs").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b || !S.sel.size) return;
-    const k = +b.dataset.p, ch = [];
-    S.sel.forEach(i => { const c = cell(i, S.day); ch.push({ i, d: S.day, n: Math.min(MAX_PAIRS, (c.n || 0) + k), e: Math.min(c.e || 0, MAX_PAIRS) }); });
-    const cnt = S.sel.size; S.sel.clear();
-    apply(ch, `${pad(S.day)}.${pad(S.month + 1)}: +${k} пар, человек: ${cnt}`);
-  });
+  // Обработка кнопки "Добавить пропуск"
+  $("btnAddSkip").onclick = () => {
+    const val = $("selStudent").value;
+    if (val === "") { toast("Выберите студента"); return; }
+    const i = +val;
+    const k = +$("selPairs").value;
+    const c = cell(i, S.day);
+    const newN = Math.min(MAX_PAIRS, (c.n || 0) + k);
+    apply([{ i, d: S.day, n: newN, e: Math.min(c.e || 0, newN) }], `Добавлено ${k} пар: ${STUDENTS[i].split(" ")[0]}`);
+    $("selStudent").value = "";
+  };
 
   $("listEx").addEventListener("click", e => {
     const b = e.target.closest("button"); const it = e.target.closest(".item"); if (!b || !it) return;
