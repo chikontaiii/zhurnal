@@ -93,27 +93,27 @@ tfoot td.tot {
   font-size: 15px;
 }
 
-/* Точки в виде кубиков (сделаны легче) */
+/* Точки в виде кубиков (тонкие и легкие) */
 .dots {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  gap: 2px; /* Чуть больше воздуха между точками */
-  width: 22px;
-  height: 22px;
+  gap: 1px;
+  width: 20px;
+  height: 20px;
   margin: 0 auto;
-  padding: 2px;
+  padding: 1px;
 }
 .dots i {
   display: block;
-  width: 4px; /* Уменьшено с 5px */
-  height: 4px; /* Уменьшено с 5px */
+  width: 3.5px;
+  height: 3.5px;
   border-radius: 50%;
-  background: #222; /* Темно-серый, выглядит легче чистого черного */
+  background: #1f2937; /* Темно-серый, выглядит легче черного */
   margin: auto;
 }
 .legend{font-size:12px;margin-top:6px;color:#333;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#222;vertical-align:middle;margin-right:4px}
+.legend i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#1f2937;vertical-align:middle;margin-right:4px}
 .curator{margin-top:18px;font-weight:700;font-size:16px;text-align:center}
 
 /* ---------- Мобильная адаптация таблицы ---------- */
@@ -127,7 +127,7 @@ tfoot td.tot {
   th.nm, td.nm { width: 120px; max-width: 120px; white-space: normal; font-size: 11px; padding: 2px; }
   .nm { left: 26px !important; }
   th.d, td.d { min-width: 24px; }
-  .dots { width: 16px; height: 16px; padding: 1px; gap: 1px; }
+  .dots { width: 16px; height: 16px; padding: 0; gap: 0; }
   .dots i { width: 2.5px; height: 2.5px; }
   th.tot, td.tot { width: 36px; font-size: 11px; }
   tfoot td { font-size: 11px; }
@@ -149,8 +149,18 @@ tfoot td.tot {
 .prt th.tot,.prt td.tot{background:#d6d6d6;font-size:11px}
 .prt td.off{background:#d0d0d0!important}
 .prt tfoot td{font-size:11px;height:20px}
-.prt .dots{display:grid;width:16px;height:16px;gap:1px;padding:1px;margin:0 auto}
-.prt .dots i{width:3.5px;height:3.5px}
+
+/* Легкие точки для печати */
+.prt .dots{display:grid;width:14px;height:14px;gap:1px;padding:0;margin:0 auto}
+.prt .dots i{
+  width: 2.5px; 
+  height: 2.5px; 
+  background: #000; 
+  border-radius: 50%; 
+  -webkit-print-color-adjust: exact; 
+  print-color-adjust: exact;
+}
+
 .prt .legend{font-size:10px;margin-top:5px}
 .prt .curator{font-size:14px;margin-top:12px}
 
