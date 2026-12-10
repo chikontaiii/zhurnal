@@ -93,12 +93,12 @@ tfoot td.tot {
   font-size: 15px;
 }
 
-/* Точки в виде кубиков */
+/* Точки в виде кубиков (сделаны легче) */
 .dots {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  gap: 1px;
+  gap: 2px; /* Чуть больше воздуха между точками */
   width: 22px;
   height: 22px;
   margin: 0 auto;
@@ -106,14 +106,14 @@ tfoot td.tot {
 }
 .dots i {
   display: block;
-  width: 5px;
-  height: 5px;
+  width: 4px; /* Уменьшено с 5px */
+  height: 4px; /* Уменьшено с 5px */
   border-radius: 50%;
-  background: #000;
+  background: #222; /* Темно-серый, выглядит легче чистого черного */
   margin: auto;
 }
 .legend{font-size:12px;margin-top:6px;color:#333;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#000;vertical-align:middle;margin-right:4px}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#222;vertical-align:middle;margin-right:4px}
 .curator{margin-top:18px;font-weight:700;font-size:16px;text-align:center}
 
 /* ---------- Мобильная адаптация таблицы ---------- */
@@ -127,14 +127,14 @@ tfoot td.tot {
   th.nm, td.nm { width: 120px; max-width: 120px; white-space: normal; font-size: 11px; padding: 2px; }
   .nm { left: 26px !important; }
   th.d, td.d { min-width: 24px; }
-  .dots { width: 16px; height: 16px; padding: 1px; gap: 0; }
-  .dots i { width: 3.6px; height: 3.6px; }
+  .dots { width: 16px; height: 16px; padding: 1px; gap: 1px; }
+  .dots i { width: 2.5px; height: 2.5px; }
   th.tot, td.tot { width: 36px; font-size: 11px; }
   tfoot td { font-size: 11px; }
 }
 
 /* =====================================================================
-   ПЕЧАТНЫЙ / PDF-МАКЕТ (альбомный A4, фиксированная ширина)
+   ПЕЧАТНЫЙ / PDF-МАКЕТ (альбомный A4)
    ===================================================================== */
 #printRoot{position:fixed;left:-20000px;top:0;width:1084px;background:#fff}
 .prt{width:1084px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif}
@@ -149,8 +149,8 @@ tfoot td.tot {
 .prt th.tot,.prt td.tot{background:#d6d6d6;font-size:11px}
 .prt td.off{background:#d0d0d0!important}
 .prt tfoot td{font-size:11px;height:20px}
-.prt .dots{display:grid;width:16px;height:16px;gap:0;padding:1px;margin:0 auto}
-.prt .dots i{width:4.5px;height:4.5px}
+.prt .dots{display:grid;width:16px;height:16px;gap:1px;padding:1px;margin:0 auto}
+.prt .dots i{width:3.5px;height:3.5px}
 .prt .legend{font-size:10px;margin-top:5px}
 .prt .curator{font-size:14px;margin-top:12px}
 
