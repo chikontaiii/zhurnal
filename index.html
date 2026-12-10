@@ -207,7 +207,7 @@ tfoot td.tot {
     <div class="field">
       <label for="selStudent">Студент</label>
       <select id="selStudent">
-        <option value="">-- Выберите студента --</option>
+        <option value="">Выберите студента</option>
       </select>
     </div>
     <div class="field">
@@ -244,7 +244,7 @@ tfoot td.tot {
 <div class="sheet noprint" id="sheet">
   <div class="title">Ведомость посещаемости группы <u>ПКС 7-24</u> курс <u>3</u><span class="mon" id="monTitle"></span></div>
   <div class="tablewrap"><table id="tbl"></table></div>
-  <div class="legend"><span><i></i>пропущено пар (1 точка = 1 пара)</span><span>Итого в часах (1 пара = 2 ч.)</span></div>
+  <div class="legend"><span><i></i> </span><span> </span></div>
   <div class="curator">Куратор ____________________ Молдошова Г.М.</div>
 </div>
 
@@ -429,7 +429,7 @@ function tableInner(forPrint) {
   }
   h += '<thead><tr><th class="n" rowspan="2">№</th><th class="nm" rowspan="2">ФИО</th>';
   for (let d = 1; d <= 31; d++) h += `<th class="d" rowspan="2">${d}</th>`;
-  h += '<th class="itogo" colspan="2">итого (часы)</th></tr><tr><th class="tot">ув.</th><th class="tot">неув.</th></tr></thead><tbody>';
+  h += '<th class="itogo" colspan="2">итого </th></tr><tr><th class="tot">ув.</th><th class="tot">неув.</th></tr></thead><tbody>';
 
   let totalEx = 0, totalUn = 0;
 
