@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Журнал посещаемости ПКС 7-24</title>
+<!-- Подключаем библиотеку для скачивания PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -59,7 +61,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .toast button{background:none;border:0;color:#93c5fd;font-weight:700;font-size:14px}
 .toast[hidden]{display:none}
 
-/* ---------- сам журнал (как на фото) ---------- */
+/* ---------- сам журнал ---------- */
 .sheet{margin:0 14px 24px;background:#fff;padding:12px 10px 16px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.12);font-family:"Times New Roman",Times,serif;color:#000}
 .title{font-weight:700;font-size:16px;margin:4px 0 8px;text-align:left;padding-left:2px}
 .title u{display:inline-block;min-width:140px;text-align:center;text-decoration:underline}
@@ -79,6 +81,17 @@ th.itogo{border:0;background:transparent;font-size:12px;height:18px;text-align:c
 td.n,td.nm{position:sticky;background:#fff;z-index:2}
 th.n,th.nm{position:sticky;background:#fff;z-index:3}
 .n{left:0}.nm{left:34px}
+
+/* Строка ИТОГО внизу */
+tfoot td {
+  background: #e5e7eb !important;
+  font-weight: bold;
+  font-size: 14px;
+}
+tfoot td.tot {
+  background: #d1d5db !important;
+  font-size: 15px;
+}
 
 /* Точки в виде кубиков */
 .dots {
@@ -108,6 +121,24 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
 .legend i.ex{background:transparent;border:1.4px solid #000}
 .curator{margin-top:18px;font-weight:700;font-size:16px;text-align:center}
 
+/* ---------- Мобильная адаптация таблицы ---------- */
+@media (max-width: 768px) {
+  .sheet { margin: 0 4px 12px; padding: 6px 4px; }
+  .title { font-size: 13px; }
+  .title u { min-width: 80px; }
+  table { min-width: 1000px; /* Чуть уменьшаем для мобилок */ }
+  th, td { font-size: 12px; height: 24px; }
+  th.n, td.n { width: 26px; }
+  th.nm, td.nm { width: 120px; max-width: 120px; white-space: normal; font-size: 11px; padding: 2px; }
+  .nm { left: 26px !important; }
+  th.d, td.d { min-width: 24px; }
+  .dots { width: 16px; height: 16px; padding: 1px; gap: 0; }
+  .dots i { width: 3.6px; height: 3.6px; }
+  .dots i.ex { border-width: 1px; }
+  th.tot, td.tot { width: 36px; font-size: 11px; }
+  tfoot td { font-size: 11px; }
+}
+
 /* ---------- печать: альбомный A4 ---------- */
 @page{size:A4 landscape;margin:7mm}
 @media print{
@@ -129,6 +160,7 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
   .title{font-size:12pt;margin:0 0 3mm}
   .curator{font-size:12pt;margin-top:5mm}
   .legend{font-size:8pt}
+  tfoot td { font-size: 9pt; }
 }
 </style>
 </head>
@@ -145,9 +177,10 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
   <select id="selYear"></select>
   <button class="nav" id="next" aria-label="Следующий месяц">›</button>
   
-  <div style="margin-left:auto; display:flex; gap:8px;">
+  <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
     <button class="primary" id="btnExcel" style="background:#16a34a; border-color:#16a34a;">📥 Скачать Excel</button>
-    <button class="primary" id="btnPrint" title="При сохранении в PDF выберите альбомную ориентацию">🖨 PDF / Печать</button>
+    <button class="primary" id="btnPDF" style="background:#4f46e5; border-color:#4f46e5;">📄 Скачать PDF</button>
+    <button class="primary" id="btnPrint" title="Обычная печать">🖨 Печать</button>
   </div>
 </div>
 
@@ -159,7 +192,7 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
     <button id="tabEx">Уважительные</button>
   </div>
 
-  <!-- Форма добавления пропуска (компактная) -->
+  <!-- Форма добавления пропуска -->
   <div class="pane" id="paneMark">
     <div class="field">
       <label for="selStudent">Студент</label>
@@ -192,8 +225,9 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
       <label for="dateB">Дата</label>
       <input type="date" id="dateB">
     </div>
-    <div class="hint">Здесь только те, кто пропустил в выбранный день. Укажите, сколько пар из них уважительные (○).</div>
+    <div class="hint">Укажите, сколько пар из них уважительные (○). Нажмите «Сохранить» внизу.</div>
     <div class="list" id="listEx"></div>
+    <button class="btn-submit" id="btnSaveEx" style="background:#2563eb; margin-top:12px;">💾 Сохранить уважительные</button>
   </div>
 </section>
 
@@ -239,7 +273,7 @@ const FIREBASE_CONFIG = {
 };
 
 const GROUP_ID = "PKS-7-24";
-const MAX_PAIRS = 8; // максимум пар в один день
+const MAX_PAIRS = 8; 
 
 const STUDENTS = [
   "Апсаматов Байэл Арзыматович",
@@ -289,7 +323,7 @@ const DICE_POS = {
 const USE_FB = !!FIREBASE_CONFIG.apiKey;
 let db = null, auth = null, user = null, unsub = null;
 const now = new Date();
-const S = { year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), data: {}, tab: "mark", loadErr: "" };
+const S = { year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), data: {}, tab: "mark", loadErr: "", pendingEx: {} };
 let cellEdit = null, toastTimer = null;
 
 const $ = id => document.getElementById(id);
@@ -299,6 +333,8 @@ const monthKey = () => `${S.year}-${pad(S.month + 1)}`;
 const canEdit = () => !USE_FB || !!user;
 const cell = (i, d) => (S.data[i] && S.data[i][d]) || { n: 0, e: 0 };
 const dateStr = d => `${S.year}-${pad(S.month + 1)}-${pad(d)}`;
+
+const toHours = p => p ? p * 2 : "";
 
 /* ---------------- хранилище ---------------- */
 function loadScript(src) {
@@ -361,7 +397,7 @@ function toast(msg, undo) {
 function dotsHtml(n, e) {
   if (!n) return "";
   let h = '<div class="dots">';
-  const pos = DICE_POS[n] || DICE_POS[8]; // запасной вариант
+  const pos = DICE_POS[n] || DICE_POS[8]; 
   for (let k = 0; k < n; k++) {
     const p = pos[k] || [2,2];
     const isEx = k >= (n - e);
@@ -373,7 +409,10 @@ function renderTable() {
   const dim = daysIn(S.year, S.month);
   let h = '<thead><tr><th class="n" rowspan="2">№</th><th class="nm" rowspan="2">ФИО</th>';
   for (let d = 1; d <= 31; d++) h += `<th class="d" rowspan="2">${d}</th>`;
-  h += '<th class="itogo" colspan="2">итого</th></tr><tr><th class="tot">ув.</th><th class="tot">неув.</th></tr></thead><tbody>';
+  h += '<th class="itogo" colspan="2">итого (часы)</th></tr><tr><th class="tot">ув.</th><th class="tot">неув.</th></tr></thead><tbody>';
+  
+  let totalEx = 0, totalUn = 0;
+
   STUDENTS.forEach((name, i) => {
     let ex = 0, un = 0;
     let r = `<tr><td class="n">${i + 1}</td><td class="nm">${name}</td>`;
@@ -383,10 +422,20 @@ function renderTable() {
       ex += c.e || 0; un += (c.n || 0) - (c.e || 0);
       r += `<td class="d" data-i="${i}" data-d="${d}">${dotsHtml(c.n, c.e || 0)}</td>`;
     }
-    r += `<td class="tot">${ex || ""}</td><td class="tot">${un || ""}</td></tr>`;
+    r += `<td class="tot">${toHours(ex)}</td><td class="tot">${toHours(un)}</td></tr>`;
     h += r;
+    
+    totalEx += ex;
+    totalUn += un;
   });
-  $("tbl").innerHTML = h + "</tbody>";
+  
+  h += '</tbody><tfoot><tr>';
+  h += '<td colspan="33" style="text-align:right; padding-right:12px; border-right:0;">ВСЕГО ПО ГРУППЕ (часы):</td>';
+  h += `<td class="tot" style="border-left:0;">${toHours(totalEx)}</td>`;
+  h += `<td class="tot">${toHours(totalUn)}</td>`;
+  h += '</tr></tfoot>';
+
+  $("tbl").innerHTML = h;
   $("sheet").classList.toggle("canedit", canEdit());
   $("monTitle").textContent = `за ${MONTHS[S.month].toLowerCase()} ${S.year} г.`;
 }
@@ -394,11 +443,14 @@ function renderTable() {
 /* ---------------- панели ---------------- */
 function keepScroll(el, fn) { const t = el.scrollTop; fn(); el.scrollTop = t; }
 function renderExList() {
+  S.pendingEx = {}; 
   keepScroll($("listEx"), () => {
     let h = "";
     STUDENTS.forEach((name, i) => {
       const c = cell(i, S.day);
       if (!c.n) return;
+      S.pendingEx[i] = c.e || 0; 
+      
       h += `<div class="item" style="cursor:default" data-i="${i}"><span class="num">${i + 1}</span><span class="nm">${name}<br><small style="color:#777">пропущено пар: ${c.n}</small></span>
         <div class="stepper"><button data-a="m">−</button><b>${c.e || 0}</b><button data-a="p">+</button></div>
         <button class="btn" data-a="all" style="height:40px;padding:0 10px">Все</button></div>`;
@@ -442,8 +494,10 @@ function exportExcel() {
   const dim = daysIn(S.year, S.month);
   let html = '<table border="1"><thead><tr><th>№</th><th>ФИО</th>';
   for (let d = 1; d <= dim; d++) html += `<th>${d}</th>`;
-  html += '<th>Ув.</th><th>Неув.</th></tr></thead><tbody>';
+  html += '<th>Ув. (часы)</th><th>Неув. (часы)</th></tr></thead><tbody>';
   
+  let totalEx = 0, totalUn = 0;
+
   STUDENTS.forEach((name, i) => {
     let ex = 0, un = 0;
     html += `<tr><td>${i + 1}</td><td>${name}</td>`;
@@ -453,8 +507,12 @@ function exportExcel() {
       un += (c.n || 0) - (c.e || 0);
       html += `<td>${c.n ? c.n : ''}</td>`;
     }
-    html += `<td>${ex || ''}</td><td>${un || ''}</td></tr>`;
+    html += `<td>${toHours(ex)}</td><td>${toHours(un)}</td></tr>`;
+    totalEx += ex;
+    totalUn += un;
   });
+  
+  html += `<tr><td colspan="${2 + dim}" align="right"><b>ВСЕГО ПО ГРУППЕ:</b></td><td><b>${toHours(totalEx)}</b></td><td><b>${toHours(totalUn)}</b></td></tr>`;
   html += '</tbody></table>';
 
   const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
@@ -468,13 +526,45 @@ function exportExcel() {
   URL.revokeObjectURL(url);
 }
 
+/* Скачивание PDF */
+function exportPDF() {
+  const btn = $("btnPDF");
+  const orig = btn.innerText;
+  btn.innerText = "Генерация...";
+  btn.disabled = true;
+
+  const element = $("sheet");
+  // Временно расширяем контейнер для корректного захвата
+  const wrap = element.querySelector('.tablewrap');
+  const oldOverflow = wrap.style.overflow;
+  wrap.style.overflow = 'visible';
+  
+  const opt = {
+    margin: 5,
+    filename: `Журнал_${GROUP_ID}_${monthKey()}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+  };
+
+  html2pdf().set(opt).from(element).save().then(() => {
+    wrap.style.overflow = oldOverflow;
+    btn.innerText = orig;
+    btn.disabled = false;
+  }).catch(err => {
+    wrap.style.overflow = oldOverflow;
+    btn.innerText = orig;
+    btn.disabled = false;
+    toast("Ошибка при создании PDF");
+  });
+}
+
 function init() {
   $("selMonth").innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
   let ys = ""; for (let y = now.getFullYear() - 2; y <= now.getFullYear() + 4; y++) ys += `<option>${y}</option>`;
   $("selYear").innerHTML = ys;
   $("selMonth").value = S.month; $("selYear").value = S.year;
   
-  // Заполняем список студентов
   $("selStudent").innerHTML = '<option value="">-- Выберите студента --</option>' + STUDENTS.map((name, i) => `<option value="${i}">${name}</option>`).join("");
 
   $("selMonth").onchange = () => gotoMonth(S.year, +$("selMonth").value);
@@ -484,12 +574,12 @@ function init() {
   
   $("btnPrint").onclick = () => window.print();
   $("btnExcel").onclick = exportExcel;
+  $("btnPDF").onclick = exportPDF;
 
   $("tabMark").onclick = () => { S.tab = "mark"; renderPanel(); };
   $("tabEx").onclick = () => { S.tab = "ex"; renderPanel(); };
   ["dateA", "dateB"].forEach(id => $(id).onchange = e => { const v = e.target.value; if (v) setDay(+v.slice(8, 10)); });
 
-  // Обработка кнопки "Добавить пропуск"
   $("btnAddSkip").onclick = () => {
     const val = $("selStudent").value;
     if (val === "") { toast("Выберите студента"); return; }
@@ -503,14 +593,37 @@ function init() {
 
   $("listEx").addEventListener("click", e => {
     const b = e.target.closest("button"); const it = e.target.closest(".item"); if (!b || !it) return;
-    const i = +it.dataset.i, c = cell(i, S.day); let ex = c.e || 0;
+    const i = +it.dataset.i;
+    const c = cell(i, S.day); 
+    let ex = S.pendingEx[i] || 0; 
+
     if (b.dataset.a === "p") ex = Math.min(c.n, ex + 1);
     else if (b.dataset.a === "m") ex = Math.max(0, ex - 1);
     else if (b.dataset.a === "all") ex = (ex === c.n) ? 0 : c.n;
-    save([{ i, d: S.day, n: c.n, e: ex }]);
+
+    S.pendingEx[i] = ex;
+    it.querySelector("b").textContent = ex;
   });
 
-  /* редактирование ячейки по нажатию в таблице */
+  $("btnSaveEx").onclick = () => {
+    const changes = [];
+    Object.keys(S.pendingEx).forEach(iStr => {
+      const i = +iStr;
+      const c = cell(i, S.day);
+      const pending = S.pendingEx[i];
+      
+      if (pending !== (c.e || 0)) {
+        changes.push({ i, d: S.day, n: c.n, e: pending });
+      }
+    });
+
+    if (changes.length) {
+      apply(changes, "Уважительные сохранены");
+    } else {
+      toast("Изменений нет");
+    }
+  };
+
   $("tbl").addEventListener("click", e => {
     const td = e.target.closest("td.d[data-i]"); if (!td || !canEdit()) return;
     const i = +td.dataset.i, d = +td.dataset.d, c = cell(i, d);
@@ -532,7 +645,6 @@ function init() {
   $("cClear").onclick = () => { apply([{ i: cellEdit.i, d: cellEdit.d, n: 0, e: 0 }], "Очищено"); $("dlgCell").close(); };
   $("cOk").onclick = () => { apply([{ i: cellEdit.i, d: cellEdit.d, n: cellEdit.n, e: cellEdit.e }], "Сохранено"); $("dlgCell").close(); };
 
-  /* вход/выход */
   $("btnAuth").onclick = () => { if (user) auth.signOut(); else { $("lErr").textContent = ""; $("dlgLogin").showModal(); } };
   $("lCancel").onclick = () => $("dlgLogin").close();
   $("lOk").onclick = async () => {
