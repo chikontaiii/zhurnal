@@ -112,13 +112,8 @@ tfoot td.tot {
   background: #000;
   margin: auto;
 }
-.dots i.ex {
-  background: transparent;
-  border: 1.2px solid #000;
-}
-.legend{font-size:12px;margin-top:6px;color:#333;display:flex;gap:14px;align-items:center}
+.legend{font-size:12px;margin-top:6px;color:#333;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#000;vertical-align:middle;margin-right:4px}
-.legend i.ex{background:transparent;border:1.4px solid #000}
 .curator{margin-top:18px;font-weight:700;font-size:16px;text-align:center}
 
 /* ---------- Мобильная адаптация таблицы ---------- */
@@ -134,15 +129,12 @@ tfoot td.tot {
   th.d, td.d { min-width: 24px; }
   .dots { width: 16px; height: 16px; padding: 1px; gap: 0; }
   .dots i { width: 3.6px; height: 3.6px; }
-  .dots i.ex { border-width: 1px; }
   th.tot, td.tot { width: 36px; font-size: 11px; }
   tfoot td { font-size: 11px; }
 }
 
 /* =====================================================================
    ПЕЧАТНЫЙ / PDF-МАКЕТ (альбомный A4, фиксированная ширина)
-   Один и тот же макет используется и для PDF, и для печати,
-   поэтому на телефоне и на компьютере результат одинаковый.
    ===================================================================== */
 #printRoot{position:fixed;left:-20000px;top:0;width:1084px;background:#fff}
 .prt{width:1084px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif}
@@ -159,7 +151,6 @@ tfoot td.tot {
 .prt tfoot td{font-size:11px;height:20px}
 .prt .dots{display:grid;width:16px;height:16px;gap:0;padding:1px;margin:0 auto}
 .prt .dots i{width:4.5px;height:4.5px}
-.prt .dots i.ex{border-width:1px}
 .prt .legend{font-size:10px;margin-top:5px}
 .prt .curator{font-size:14px;margin-top:12px}
 
@@ -234,7 +225,7 @@ tfoot td.tot {
       <label for="dateB">Дата</label>
       <input type="date" id="dateB">
     </div>
-    <div class="hint">Укажите, сколько пар из них уважительные (○). Нажмите «Сохранить» внизу.</div>
+    <div class="hint">Укажите, сколько пар из них уважительные. Нажмите «Сохранить» внизу.</div>
     <div class="list" id="listEx"></div>
     <button class="btn-submit" id="btnSaveEx" style="background:#2563eb; margin-top:12px;">💾 Сохранить уважительные</button>
   </div>
@@ -243,11 +234,11 @@ tfoot td.tot {
 <div class="sheet noprint" id="sheet">
   <div class="title">Ведомость посещаемости группы <u>ПКС 7-24</u> курс <u>3</u><span class="mon" id="monTitle"></span></div>
   <div class="tablewrap"><table id="tbl"></table></div>
-  <div class="legend"><span><i></i>неуважительно</span><span><i class="ex"></i>уважительно</span></div>
+  <div class="legend"><span><i></i>пропущено пар (1 точка = 1 пара)</span><span>Итого в часах (1 пара = 2 ч.)</span></div>
   <div class="curator">Куратор ____________________ Молдошова Г.М.</div>
 </div>
 
-<!-- Скрытый макет для PDF и печати (альбомный A4) -->
+<!-- Скрытый макет для PDF и печати -->
 <div id="printRoot" aria-hidden="true"></div>
 
 <dialog id="dlgCell">
@@ -406,14 +397,13 @@ function toast(msg, undo) {
 }
 
 /* ---------------- рендер таблицы ---------------- */
-function dotsHtml(n, e) {
+function dotsHtml(n) {
   if (!n) return "";
   let h = '<div class="dots">';
   const pos = DICE_POS[n] || DICE_POS[8];
   for (let k = 0; k < n; k++) {
     const p = pos[k] || [2,2];
-    const isEx = k >= (n - e);
-    h += `<i class="${isEx ? 'ex' : ''}" style="grid-row:${p[0]};grid-column:${p[1]}"></i>`;
+    h += `<i style="grid-row:${p[0]};grid-column:${p[1]}"></i>`;
   }
   return h + "</div>";
 }
@@ -423,7 +413,6 @@ function tableInner(forPrint) {
   const dim = daysIn(S.year, S.month);
   let h = "";
   if (forPrint) {
-    // фиксированная ширина служебных колонок, дни делят остаток поровну
     h += '<colgroup><col style="width:28px"><col style="width:205px">';
     for (let d = 1; d <= 31; d++) h += "<col>";
     h += '<col style="width:42px"><col style="width:42px"></colgroup>';
@@ -441,7 +430,7 @@ function tableInner(forPrint) {
       if (d > dim) { r += '<td class="d off"></td>'; continue; }
       const c = cell(i, d);
       ex += c.e || 0; un += (c.n || 0) - (c.e || 0);
-      r += `<td class="d" data-i="${i}" data-d="${d}">${dotsHtml(c.n, c.e || 0)}</td>`;
+      r += `<td class="d" data-i="${i}" data-d="${d}">${dotsHtml(c.n)}</td>`;
     }
     r += `<td class="tot">${toHours(ex)}</td><td class="tot">${toHours(un)}</td></tr>`;
     h += r;
@@ -471,7 +460,7 @@ function buildPrintRoot() {
     '<div class="prt">' +
       `<div class="title">Ведомость посещаемости группы <u>ПКС 7-24</u> курс <u>3</u><span class="mon">${monthTitleText()}</span></div>` +
       `<table>${tableInner(true)}</table>` +
-      '<div class="legend"><span><i></i>неуважительно</span><span><i class="ex"></i>уважительно</span></div>' +
+      '<div class="legend"><span><i></i>пропущено пар (1 точка = 1 пара)</span><span>Итого в часах (1 пара = 2 ч.)</span></div>' +
       '<div class="curator">Куратор ____________________ Молдошова Г.М.</div>' +
     '</div>';
   return $("printRoot").firstElementChild;
@@ -526,13 +515,10 @@ function gotoMonth(y, m) {
   loadMonth();
 }
 
-/* ---------------- Экспорт в Excel ----------------
-   Точки выводятся текстовыми символами: ● — неуважительно, ○ — уважительно.
-   Если пар больше 4, символы переносятся на вторую строку внутри ячейки.
-   Файл сразу настроен на альбомную ориентацию и печать на одну страницу. */
-function xlsDots(n, e) {
+/* ---------------- Экспорт в Excel ---------------- */
+function xlsDots(n) {
   if (!n) return "";
-  const s = "●".repeat(n - e) + "○".repeat(e);
+  const s = "●".repeat(n);
   const per = n > 4 ? Math.ceil(n / 2) : n;
   return [s.slice(0, per), s.slice(per)].filter(Boolean).join('<br style="mso-data-placement:same-cell">');
 }
@@ -558,14 +544,12 @@ function exportExcel() {
   html += 'td.noborder{border:none;text-align:left}';
   html += '</style></head><body><table>';
 
-  // ширина колонок
   html += '<col style="width:30px"><col style="width:260px">';
   for (let d = 1; d <= dim; d++) html += '<col style="width:38px">';
   html += '<col style="width:60px"><col style="width:60px">';
 
-  // заголовок
   html += `<tr><td class="noborder" colspan="${cols}" style="font-size:12pt;font-weight:bold;border:none;text-align:left">Ведомость посещаемости группы ПКС 7-24, курс 3 — ${monthTitleText()}</td></tr>`;
-  html += `<tr><td class="noborder" colspan="${cols}" style="border:none;text-align:left">● — неуважительная причина, ○ — уважительная. Итого в часах (1 пара = 2 часа).</td></tr>`;
+  html += `<tr><td class="noborder" colspan="${cols}" style="border:none;text-align:left">● — пропущенные пары. Итого в часах (1 пара = 2 часа).</td></tr>`;
 
   html += '<tr><th>№</th><th>ФИО</th>';
   for (let d = 1; d <= dim; d++) html += `<th>${d}</th>`;
@@ -580,7 +564,7 @@ function exportExcel() {
       const c = cell(i, d);
       ex += c.e || 0;
       un += (c.n || 0) - (c.e || 0);
-      html += `<td class="dot">${xlsDots(c.n || 0, c.e || 0)}</td>`;
+      html += `<td class="dot">${xlsDots(c.n || 0)}</td>`;
     }
     html += `<td class="tot">${toHours(ex)}</td><td class="tot">${toHours(un)}</td></tr>`;
     totalEx += ex;
@@ -603,7 +587,7 @@ function exportExcel() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-/* ---------------- Скачивание PDF (альбомный A4, одна страница) ---------------- */
+/* ---------------- Скачивание PDF ---------------- */
 function exportPDF() {
   const btn = $("btnPDF");
   const orig = btn.innerText;
@@ -627,7 +611,7 @@ function exportPDF() {
   });
 }
 
-/* ---------------- Печать (альбомный A4) ---------------- */
+/* ---------------- Печать ---------------- */
 function doPrint() {
   buildPrintRoot();
   window.print();
