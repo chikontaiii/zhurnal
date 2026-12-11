@@ -21,6 +21,7 @@ button{cursor:pointer}
 .controls .nav{width:42px;padding:0;font-size:22px}
 .controls .primary{background:#2563eb;color:#fff;border-color:#2563eb}
 .controls .purple{background:#8b5cf6;color:#fff;border-color:#8b5cf6;}
+.controls .dark{background:#374151;color:#fff;border-color:#374151;}
 .banner{margin:0 14px 10px;padding:10px 12px;border-radius:10px;background:#fff7e0;border:1px solid #f0d58a;font-size:14px}
 .banner.err{background:#fde8e8;border-color:#f3b0b0}
 .card{margin:0 14px 12px;background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.12);overflow:hidden}
@@ -82,10 +83,11 @@ tfoot td { background: #e5e7eb !important; font-weight: bold; font-size: 14px; }
 tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
 .curator{margin-top:18px;font-weight:700;font-size:16px;text-align:center}
 
-/* Стили для панели завуча */
+/* Стили для панелей */
 .mgr-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
 .mgr-table th, .mgr-table td { padding: 8px; border: 1px solid #e5e7eb; text-align: left; }
 .mgr-table th { background: #f3f4f6; font-weight: bold; }
+.mgr-table input { height: 32px; font-size: 13px; padding: 0 8px; margin: 0; width: 100%; border: 1px solid #d1d5db; border-radius: 6px;}
 .status-badge { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; }
 .status-none { background: #e5e7eb; color: #374151; }
 .status-sent { background: #dbeafe; color: #1e40af; }
@@ -156,6 +158,7 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
   <button class="nav" id="next" aria-label="Следующий месяц">›</button>
 
   <button class="primary purple" id="btnManager" style="display:none; margin-left:10px;">📊 Панель завуча</button>
+  <button class="primary dark" id="btnAdmin" style="display:none; margin-left:10px;">⚙️ Аккаунты</button>
 
   <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
     <button class="primary" id="btnExcel" style="background:#16a34a; border-color:#16a34a;">📥 Скачать Excel</button>
@@ -245,6 +248,29 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
   <div class="acts" style="margin-top:20px;"><button class="btn" id="mgrClose">Закрыть</button></div>
 </dialog>
 
+<!-- Модальное окно управления аккаунтами (Админ) -->
+<dialog id="dlgAdmin" style="width:min(98vw,900px); max-height:90vh;">
+  <h3>⚙️ Управление аккаунтами старост</h3>
+  <div class="sub">Создайте аккаунты для каждой группы. Логин и пароль будут высвечены ниже.</div>
+  <div style="overflow-y:auto; max-height:65vh;">
+    <table class="mgr-table">
+      <thead>
+        <tr>
+          <th>Группа</th>
+          <th>ФИО старосты</th>
+          <th>Email (логин)</th>
+          <th>Пароль</th>
+          <th>Действие</th>
+        </tr>
+      </thead>
+      <tbody id="adminTableBody">
+        <tr><td colspan="5" style="text-align:center;">Загрузка...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="acts" style="margin-top:20px;"><button class="btn" id="adminClose">Закрыть</button></div>
+</dialog>
+
 <!-- Модальное окно отклонения ведомости -->
 <dialog id="dlgReject">
   <h3>Вернуть на доработку</h3>
@@ -297,6 +323,7 @@ const DICE_POS = {
 };
 
 let db = null, auth = null, user = null, unsub = null;
+let secondaryApp = null; // Для создания аккаунтов без разлогина
 const now = new Date();
 const S = { 
   year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), 
@@ -329,9 +356,21 @@ async function initFirebase() {
   const b = "https://www.gstatic.com/firebasejs/10.12.2/";
   await loadScript(b + "firebase-app-compat.js");
   await Promise.all([loadScript(b + "firebase-auth-compat.js"), loadScript(b + "firebase-firestore-compat.js")]);
-  firebase.initializeApp(FIREBASE_CONFIG);
-  auth = firebase.auth(); db = firebase.firestore();
   
+  firebase.initializeApp(FIREBASE_CONFIG);
+  auth = firebase.auth(); 
+  db = firebase.firestore();
+  
+  // Инициализируем второстепенное приложение для создания пользователей
+  try {
+    const secApp = firebase.initializeApp(FIREBASE_CONFIG, "Secondary");
+    secondaryApp = secApp.auth();
+  } catch (e) { 
+    if (e.code === 'app/duplicate-app') {
+        secondaryApp = firebase.app("Secondary").auth();
+    }
+  }
+
   auth.onAuthStateChanged(async (u) => { 
     user = u; 
     if (u) {
@@ -365,12 +404,14 @@ async function loadGroupsList() {
     if (S.role === "starosta") {
       selG.style.display = "none";
       $("btnManager").style.display = "none";
+      $("btnAdmin").style.display = "none";
       S.groupId = S.groupId || "PKS-7-24";
       selG.value = S.groupId;
       loadGroup(S.groupId);
     } else {
       selG.style.display = "block";
       $("btnManager").style.display = (S.role === "admin" || S.role === "manager") ? "inline-block" : "none";
+      $("btnAdmin").style.display = (S.role === "admin") ? "inline-block" : "none";
       if (!S.groupId) S.groupId = snap.docs[0] ? snap.docs[0].id : "";
       selG.value = S.groupId;
       loadGroup(S.groupId);
@@ -677,7 +718,6 @@ function exportPDF() {
 function doPrint() { buildPrintRoot(); window.print(); }
 window.addEventListener("beforeprint", buildPrintRoot);
 
-// Отправка в Telegram + запись статуса в базу
 function sendToTelegram() {
   if (!S.groupInfo) return;
   const GAS_URL = "https://script.google.com/macros/s/AKfycbw25AqxfNsNqzYXnKlMwNgKsqg_JpCYVoNFuqCtGqA2Pa3y-ZdLLg4E1SkW52m2i171/exec";
@@ -705,7 +745,6 @@ function sendToTelegram() {
     btn.innerHTML = "Отправка в Telegram...";
     
     try {
-      // 1. Сначала записываем статус в Firestore
       await db.collection("groups").doc(S.groupId).collection("submissions").doc(monthKey()).set({
         status: "sent",
         sentAt: firebase.firestore.FieldValue.serverTimestamp(),
@@ -713,7 +752,6 @@ function sendToTelegram() {
         comment: ""
       }, { merge: true });
 
-      // 2. Отправляем в Telegram
       const response = await fetch(GAS_URL, {
         method: 'POST',
         body: JSON.stringify({
@@ -758,7 +796,6 @@ async function openManagerPanel() {
     const groupsSnap = await db.collection("groups").get();
     let html = "";
     
-    // Сортируем группы по названию
     const groups = [];
     groupsSnap.forEach(doc => groups.push({ id: doc.id, ...doc.data() }));
     groups.sort((a, b) => a.name.localeCompare(b.name));
@@ -814,7 +851,7 @@ async function changeStatus(groupId, newStatus) {
   try {
     await db.collection("groups").doc(groupId).collection("submissions").doc(monthKey()).update({ status: newStatus, comment: "" });
     toast("✅ Статус обновлен");
-    openManagerPanel(); // Перезагружаем таблицу
+    openManagerPanel();
   } catch (e) {
     toast("Ошибка обновления статуса");
   }
@@ -824,6 +861,93 @@ function rejectSubmission(groupId) {
   S.rejectTarget = groupId;
   $("rejectComment").value = "";
   $("dlgReject").showModal();
+}
+
+// ПАНЕЛЬ АДМИНИСТРАТОРА (СОЗДАНИЕ АККАУНТОВ)
+async function openAdminPanel() {
+  $("dlgAdmin").showModal();
+  const tbody = $("adminTableBody");
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Загрузка...</td></tr>';
+
+  try {
+    const snap = await db.collection("groups").get();
+    const groups = [];
+    snap.forEach(doc => groups.push({ id: doc.id, ...doc.data() }));
+    groups.sort((a, b) => a.name.localeCompare(b.name));
+
+    // Получаем всех пользователей, чтобы узнать, у кого уже есть аккаунт
+    const usersSnap = await db.collection("users").get();
+    const existingUsers = {};
+    usersSnap.forEach(doc => {
+        const u = doc.data();
+        if (u.groupId) existingUsers[u.groupId] = u;
+    });
+
+    let html = "";
+    groups.forEach(g => {
+        const hasAccount = existingUsers[g.id];
+        const nameVal = hasAccount ? hasAccount.name : "";
+        const emailVal = hasAccount ? hasAccount.email : `starosta.${g.id.toLowerCase().replace('-', '')}@kgtu.kg`;
+        const passVal = hasAccount ? "********" : "12345678"; // Дефолтный пароль
+        
+        let actionBtn = "";
+        if (hasAccount) {
+            actionBtn = `<span style="color:#16a34a; font-weight:bold; font-size:12px;">✅ Создан</span>`;
+        } else {
+            actionBtn = `<button class="btn green" style="height:28px; padding:0 10px; font-size:12px;" onclick="createUser('${g.id}', '${g.name}')">Создать</button>`;
+        }
+
+        html += `<tr data-gid="${g.id}">
+            <td><b>${g.name}</b></td>
+            <td><input type="text" class="inp-name" value="${nameVal}" placeholder="ФИО старосты" ${hasAccount ? 'disabled' : ''}></td>
+            <td><input type="email" class="inp-email" value="${emailVal}" ${hasAccount ? 'disabled' : ''}></td>
+            <td><input type="text" class="inp-pass" value="${passVal}" ${hasAccount ? 'disabled' : ''}></td>
+            <td>${actionBtn}</td>
+        </tr>`;
+    });
+    
+    tbody.innerHTML = html;
+  } catch (e) {
+    console.error(e);
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:red;">Ошибка загрузки</td></tr>';
+  }
+}
+
+async function createUser(groupId, groupName) {
+  const row = document.querySelector(`tr[data-gid="${groupId}"]`);
+  const name = row.querySelector(".inp-name").value.trim();
+  const email = row.querySelector(".inp-email").value.trim();
+  const pass = row.querySelector(".inp-pass").value.trim();
+
+  if (!name || !email || !pass) { toast("Заполните все поля"); return; }
+  if (pass.length < 6) { toast("Пароль должен быть минимум 6 символов"); return; }
+
+  try {
+    // 1. Создаем в Auth через второстепенное приложение
+    const userCredential = await secondaryApp.createUserWithEmailAndPassword(email, pass);
+    const uid = userCredential.user.uid;
+    
+    // 2. Сразу выходим из аккаунта нового пользователя в второстепенном приложении
+    await secondaryApp.signOut();
+
+    // 3. Записываем данные в Firestore
+    await db.collection("users").doc(uid).set({
+        email: email,
+        name: name,
+        role: "starosta",
+        groupId: groupId
+    });
+
+    toast(`✅ Аккаунт для ${groupName} создан!`);
+    openAdminPanel(); // Обновляем таблицу
+  } catch (e) {
+    console.error(e);
+    if (e.code === 'auth/email-already-in-use') {
+        toast("❌ Этот email уже занят! Смените email.");
+    } else {
+        toast("❌ Ошибка: " + e.message);
+    }
+  }
 }
 
 function init() {
@@ -837,8 +961,12 @@ function init() {
   $("selYear").onchange = () => gotoMonth(+$("selYear").value, S.month);
   $("prev").onclick = () => gotoMonth(S.year, S.month - 1);
   $("next").onclick = () => gotoMonth(S.year, S.month + 1);
+  
   $("btnManager").onclick = openManagerPanel;
   $("mgrClose").onclick = () => $("dlgManager").close();
+  
+  $("btnAdmin").onclick = openAdminPanel;
+  $("adminClose").onclick = () => $("dlgAdmin").close();
 
   $("rejectCancel").onclick = () => $("dlgReject").close();
   $("rejectOk").onclick = async () => {
