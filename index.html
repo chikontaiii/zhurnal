@@ -78,8 +78,6 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
 .n{left:0}.nm{left:34px}
 tfoot td { background: #e5e7eb !important; font-weight: bold; font-size: 14px; }
 tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
-.legend{font-size:12px;margin-top:6px;color:#333;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.legend i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#1f2937;vertical-align:middle;margin-right:4px}
 .curator{margin-top:18px;font-weight:700;font-size:16px;text-align:center}
 @media (max-width: 768px) {
   .sheet { margin: 0 4px 12px; padding: 6px 4px; }
@@ -95,18 +93,18 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
   tfoot td { font-size: 11px; }
 }
 
-/* ИСПРАВЛЕНО: Контейнер для генерации PDF */
+/* ИСПРАВЛЕНО: Ширина контейнера уменьшена до 1050px для идеального вписывания в A4 */
 #printRoot {
   position: absolute;
   left: 0;
   top: 0;
-  width: 1084px;
+  width: 1050px; 
   background: #fff;
   z-index: -9999;
   opacity: 0.01;
   pointer-events: none;
 }
-.prt{width:1084px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif}
+.prt{width:1050px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif}
 .prt .title{font-size:15px;font-weight:700;margin:0 0 6px;padding:0;text-align:left}
 .prt .title u{min-width:0;padding:0 4px}
 .prt .title .mon{margin-left:10px}
@@ -114,15 +112,16 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
 /* ЖЕСТКАЯ ФИКСАЦИЯ ТАБЛИЦЫ ДЛЯ PDF */
 .prt table{min-width:0 !important;width:100% !important;table-layout:fixed !important;border-collapse:collapse !important;background:#fff !important;}
 .prt th, .prt td{border:1px solid #000 !important;padding:0 !important;font-size:11px !important;height:19px !important;text-align:center !important;vertical-align:middle !important;background:#fff !important;position:static !important;left:auto !important;z-index:auto !important;}
-.prt th.n, .prt td.n { width: 28px !important; }
-.prt th.nm, .prt td.nm { width: 205px !important; text-align: left !important; padding: 0 4px !important; white-space: nowrap !important; overflow: hidden !important; }
+
+/* Немного сузил колонки, чтобы всё влезло */
+.prt th.n, .prt td.n { width: 25px !important; }
+.prt th.nm, .prt td.nm { width: 180px !important; text-align: left !important; padding: 0 4px !important; white-space: nowrap !important; overflow: hidden !important; }
 .prt th.d, .prt td.d { width: auto !important; }
-.prt th.tot, .prt td.tot { width: 42px !important; background: #d6d6d6 !important; }
+.prt th.tot, .prt td.tot { width: 36px !important; background: #d6d6d6 !important; }
 .prt th.itogo { border: 0 !important; background: transparent !important; height: 16px !important; font-size: 10px !important; }
 .prt td.off { background: #d0d0d0 !important; }
 .prt tfoot td { font-size: 11px !important; height: 20px !important; background: #e5e7eb !important; font-weight: bold !important; }
 
-.prt .legend{font-size:10px;margin-top:5px}
 .prt .curator{font-size:14px;margin-top:12px}
 
 @page{size:A4 landscape;margin:7mm}
@@ -211,7 +210,6 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
 <div class="sheet noprint" id="sheet">
   <div class="title">Ведомость посещаемости группы <u id="groupTitle">...</u> курс <u id="courseTitle">...</u><span class="mon" id="monTitle"></span></div>
   <div class="tablewrap"><table id="tbl"></table></div>
-  <div class="legend"><span><i></i>пропущено пар (1 точка = 1 пара)</span><span>Итого в часах (1 пара = 2 ч.)</span></div>
   <div class="curator">Куратор ____________________ <span id="curatorName">...</span></div>
 </div>
 
@@ -403,7 +401,6 @@ function toast(msg, undo) {
   t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, undo ? 6000 : 3500);
 }
 
-// ИСПРАВЛЕНО: Абсолютное позиционирование точек для идеального рендеринга в PDF
 function dotsHtml(n) {
   if (!n) return "";
   const pos = DICE_POS[n] || DICE_POS[8];
@@ -421,9 +418,9 @@ function tableInner(forPrint) {
   const dim = daysIn(S.year, S.month);
   let h = "";
   if (forPrint) {
-    h += '<colgroup><col style="width:28px"><col style="width:205px">';
+    h += '<colgroup><col style="width:25px"><col style="width:180px">';
     for (let d = 1; d <= 31; d++) h += "<col>";
-    h += '<col style="width:42px"><col style="width:42px"></colgroup>';
+    h += '<col style="width:36px"><col style="width:36px"></colgroup>';
   }
   h += '<thead><tr><th class="n" rowspan="2">№</th><th class="nm" rowspan="2">ФИО</th>';
   for (let d = 1; d <= 31; d++) h += `<th class="d" rowspan="2">${d}</th>`;
@@ -447,7 +444,8 @@ function tableInner(forPrint) {
   });
 
   h += '</tbody><tfoot><tr>';
-  h += '<td colspan="33" style="text-align:right; padding-right:12px; border-right:0;">ВСЕГО ПО ГРУППЕ (часы):</td>';
+  // Убрали текст "ВСЕГО ПО ГРУППЕ", оставили просто пустую ячейку
+  h += '<td colspan="33" style="text-align:right; padding-right:12px; border-right:0;"></td>';
   h += `<td class="tot" style="border-left:0;">${toHours(totalEx)}</td>`;
   h += `<td class="tot">${toHours(totalUn)}</td>`;
   h += '</tr></tfoot>';
@@ -471,11 +469,11 @@ function renderTable() {
 
 function buildPrintRoot() {
   if (!S.groupInfo) return null;
+  // Убрали div с легендой (подписями точек)
   $("printRoot").innerHTML =
     '<div class="prt">' +
       `<div class="title">Ведомость посещаемости группы <u>${S.groupInfo.name}</u> курс <u>${S.groupInfo.course}</u><span class="mon">${monthTitleText()}</span></div>` +
       `<table>${tableInner(true)}</table>` +
-      '<div class="legend"><span><i></i>пропущено пар (1 точка = 1 пара)</span><span>Итого в часах (1 пара = 2 ч.)</span></div>' +
       `<div class="curator">Куратор ____________________ ${S.groupInfo.curator || ""}</div>` +
     '</div>';
   return $("printRoot").firstElementChild;
@@ -572,7 +570,7 @@ function exportExcel() {
   html += '<col style="width:60px"><col style="width:60px">';
 
   html += `<tr><td class="noborder" colspan="${cols}" style="font-size:12pt;font-weight:bold;border:none;text-align:left">Ведомость посещаемости группы ${S.groupInfo.name}, курс ${S.groupInfo.course} — ${monthTitleText()}</td></tr>`;
-  html += `<tr><td class="noborder" colspan="${cols}" style="border:none;text-align:left">● — пропущенные пары. Итого в часах (1 пара = 2 часа).</td></tr>`;
+  html += `<tr><td class="noborder" colspan="${cols}" style="border:none;text-align:left"></td></tr>`; // Пустая строка вместо легенды
 
   html += '<tr><th>№</th><th>ФИО</th>';
   for (let d = 1; d <= dim; d++) html += `<th>${d}</th>`;
@@ -594,7 +592,7 @@ function exportExcel() {
     totalUn += un;
   });
 
-  html += `<tr><td colspan="${2 + dim}" style="text-align:right;font-weight:bold;background:#e5e7eb">ВСЕГО ПО ГРУППЕ (часы):</td>`;
+  html += `<tr><td colspan="${2 + dim}" style="text-align:right;font-weight:bold;background:#e5e7eb"></td>`; // Убрали текст
   html += `<td class="tot" style="background:#d1d5db">${toHours(totalEx)}</td><td class="tot" style="background:#d1d5db">${toHours(totalUn)}</td></tr>`;
   html += `<tr><td class="noborder" colspan="${cols}" style="border:none;text-align:left;height:30px;font-weight:bold">Куратор ____________________ ${S.groupInfo.curator || ""}</td></tr>`;
   html += '</table></body></html>';
@@ -610,7 +608,6 @@ function exportExcel() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-// ИСПРАВЛЕНО: Генерация PDF без обрезков
 function exportPDF() {
   if (!S.groupInfo) return;
   const btn = $("btnPDF");
@@ -618,7 +615,6 @@ function exportPDF() {
   btn.innerText = "Генерация...";
   btn.disabled = true;
 
-  // Принудительно прокручиваем страницу в левый верхний угол перед захватом
   const scrollX = window.scrollX;
   const scrollY = window.scrollY;
   window.scrollTo(0, 0);
@@ -648,7 +644,7 @@ function exportPDF() {
   const done = () => { 
     btn.innerText = orig; 
     btn.disabled = false; 
-    window.scrollTo(scrollX, scrollY); // Возвращаем прокрутку обратно
+    window.scrollTo(scrollX, scrollY); 
   };
   
   html2pdf().set(opt).from(element).save().then(done).catch(err => {
@@ -661,7 +657,6 @@ function exportPDF() {
 function doPrint() { buildPrintRoot(); window.print(); }
 window.addEventListener("beforeprint", buildPrintRoot);
 
-// Отправка в Telegram
 function sendToTelegram() {
   if (!S.groupInfo) return;
   
