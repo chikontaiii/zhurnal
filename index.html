@@ -98,7 +98,18 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
   th.tot, td.tot { width: 36px; font-size: 11px; }
   tfoot td { font-size: 11px; }
 }
-#printRoot{position:fixed;left:-20000px;top:0;width:1084px;background:#fff}
+
+/* ИСПРАВЛЕНО: Контейнер для PDF теперь рендерится прозрачным поверх страницы, а не за экраном */
+#printRoot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1084px;
+  background: #fff;
+  z-index: -9999;
+  opacity: 0.01; /* html2canvas корректно захватывает прозрачные элементы */
+  pointer-events: none;
+}
 .prt{width:1084px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif}
 .prt .title{font-size:15px;font-weight:700;margin:0 0 6px;padding:0;text-align:left}
 .prt .title u{min-width:0;padding:0 4px}
@@ -120,7 +131,7 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
   html,body{background:#fff}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body > *{display:none!important}
-  body > #printRoot{display:block!important;position:static!important;left:auto!important;width:auto!important}
+  body > #printRoot{display:block!important;position:static!important;left:auto!important;width:auto!important; opacity:1!important; z-index:auto!important;}
   .prt{width:100%;page-break-inside:avoid;break-inside:avoid}
 }
 </style>
@@ -205,7 +216,6 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
   <div class="curator">Куратор ____________________ <span id="curatorName">...</span></div>
 </div>
 
-<!-- Кнопка сдачи ведомости -->
 <div class="noprint" id="sendWrapper" style="display:none; max-width:800px; margin: 0 auto 30px;">
   <button class="btn-send" id="btnSendReport">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
@@ -598,6 +608,7 @@ function exportExcel() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// Исправленная генерация PDF (высокое качество, без обрезков)
 function exportPDF() {
   if (!S.groupInfo) return;
   const btn = $("btnPDF");
@@ -611,9 +622,18 @@ function exportPDF() {
   const opt = {
     margin: [5, 5, 5, 5],
     filename: `Журнал_${(S.groupInfo.name||"group").replace(/ /g, '_')}_${monthKey()}.pdf`,
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 1100, backgroundColor: '#ffffff' },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+    image: { type: 'jpeg', quality: 1 }, // Максимальное качество
+    html2canvas: { 
+      scale: 3, // Высокое разрешение
+      useCORS: true, 
+      scrollX: 0, 
+      scrollY: 0, 
+      windowWidth: 1084, // Фиксируем ширину под A4 Landscape
+      backgroundColor: '#ffffff',
+      letterRendering: true
+    },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+    pagebreak: { mode: ['css', 'legacy'] } // Запрещаем разрывы
   };
 
   const done = () => { btn.innerText = orig; btn.disabled = false; };
@@ -625,11 +645,10 @@ function exportPDF() {
 function doPrint() { buildPrintRoot(); window.print(); }
 window.addEventListener("beforeprint", buildPrintRoot);
 
-// Логика отправки ведомости в Telegram через Google Apps Script
+// Отправка в Telegram (исправлено)
 function sendToTelegram() {
   if (!S.groupInfo) return;
   
-  // ТВОЙ URL ИЗ GOOGLE APPS SCRIPT
   const GAS_URL = "https://script.google.com/macros/s/AKfycbw25AqxfNsNqzYXnKlMwNgKsqg_JpCYVoNFuqCtGqA2Pa3y-ZdLLg4E1SkW52m2i171/exec";
 
   const btn = $("btnSendReport");
@@ -639,12 +658,22 @@ function sendToTelegram() {
 
   const element = buildPrintRoot();
   
-  html2pdf().set({
+  const opt = {
     margin: [5, 5, 5, 5],
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 1100, backgroundColor: '#ffffff' },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-  }).from(element).outputPdf('datauristring').then(async (pdfBase64) => {
+    image: { type: 'jpeg', quality: 1 },
+    html2canvas: { 
+      scale: 3, 
+      useCORS: true, 
+      scrollX: 0, 
+      scrollY: 0, 
+      windowWidth: 1084, 
+      backgroundColor: '#ffffff' 
+    },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+    pagebreak: { mode: ['css', 'legacy'] }
+  };
+
+  html2pdf().set(opt).from(element).outputPdf('datauristring').then(async (pdfBase64) => {
     btn.innerHTML = "Отправка в Telegram...";
     
     try {
