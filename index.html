@@ -78,8 +78,6 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
 .n{left:0}.nm{left:34px}
 tfoot td { background: #e5e7eb !important; font-weight: bold; font-size: 14px; }
 tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
-.dots { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 1px; width: 20px; height: 20px; margin: 0 auto; padding: 1px; }
-.dots i { display: block; width: 3.5px; height: 3.5px; border-radius: 50%; background: #1f2937; margin: auto; }
 .legend{font-size:12px;margin-top:6px;color:#333;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .legend i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#1f2937;vertical-align:middle;margin-right:4px}
 .curator{margin-top:18px;font-weight:700;font-size:16px;text-align:center}
@@ -93,13 +91,11 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
   th.nm, td.nm { width: 120px; max-width: 120px; white-space: normal; font-size: 11px; padding: 2px; }
   .nm { left: 26px !important; }
   th.d, td.d { min-width: 24px; }
-  .dots { width: 16px; height: 16px; padding: 0; gap: 0; }
-  .dots i { width: 2.5px; height: 2.5px; }
   th.tot, td.tot { width: 36px; font-size: 11px; }
   tfoot td { font-size: 11px; }
 }
 
-/* ИСПРАВЛЕНО: Контейнер для PDF теперь рендерится прозрачным поверх страницы, а не за экраном */
+/* ИСПРАВЛЕНО: Контейнер для генерации PDF */
 #printRoot {
   position: absolute;
   left: 0;
@@ -107,25 +103,28 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
   width: 1084px;
   background: #fff;
   z-index: -9999;
-  opacity: 0.01; /* html2canvas корректно захватывает прозрачные элементы */
+  opacity: 0.01;
   pointer-events: none;
 }
 .prt{width:1084px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif}
 .prt .title{font-size:15px;font-weight:700;margin:0 0 6px;padding:0;text-align:left}
 .prt .title u{min-width:0;padding:0 4px}
 .prt .title .mon{margin-left:10px}
-.prt table{min-width:0;width:100%;table-layout:fixed;border-collapse:collapse}
-.prt th,.prt td{border:1px solid #000;padding:0;font-size:11px;height:19px;text-align:center;vertical-align:middle;background:#fff;position:static}
-.prt th.n,.prt td.n,.prt th.d,.prt td.d,.prt th.tot,.prt td.tot{width:auto;min-width:0}
-.prt th.nm,.prt td.nm{text-align:left;padding:0 4px;white-space:nowrap;overflow:hidden;width:auto;max-width:none;font-size:11px}
-.prt th.itogo{border:0;background:transparent;height:16px;font-size:10px}
-.prt th.tot,.prt td.tot{background:#d6d6d6;font-size:11px}
-.prt td.off{background:#d0d0d0!important}
-.prt tfoot td{font-size:11px;height:20px}
-.prt .dots{display:grid;width:14px;height:14px;gap:1px;padding:0;margin:0 auto}
-.prt .dots i{width: 2.5px; height: 2.5px; background: #000; border-radius: 50%; -webkit-print-color-adjust: exact; print-color-adjust: exact;}
+
+/* ЖЕСТКАЯ ФИКСАЦИЯ ТАБЛИЦЫ ДЛЯ PDF */
+.prt table{min-width:0 !important;width:100% !important;table-layout:fixed !important;border-collapse:collapse !important;background:#fff !important;}
+.prt th, .prt td{border:1px solid #000 !important;padding:0 !important;font-size:11px !important;height:19px !important;text-align:center !important;vertical-align:middle !important;background:#fff !important;position:static !important;left:auto !important;z-index:auto !important;}
+.prt th.n, .prt td.n { width: 28px !important; }
+.prt th.nm, .prt td.nm { width: 205px !important; text-align: left !important; padding: 0 4px !important; white-space: nowrap !important; overflow: hidden !important; }
+.prt th.d, .prt td.d { width: auto !important; }
+.prt th.tot, .prt td.tot { width: 42px !important; background: #d6d6d6 !important; }
+.prt th.itogo { border: 0 !important; background: transparent !important; height: 16px !important; font-size: 10px !important; }
+.prt td.off { background: #d0d0d0 !important; }
+.prt tfoot td { font-size: 11px !important; height: 20px !important; background: #e5e7eb !important; font-weight: bold !important; }
+
 .prt .legend{font-size:10px;margin-top:5px}
 .prt .curator{font-size:14px;margin-top:12px}
+
 @page{size:A4 landscape;margin:7mm}
 @media print{
   html,body{background:#fff}
@@ -404,13 +403,16 @@ function toast(msg, undo) {
   t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, undo ? 6000 : 3500);
 }
 
+// ИСПРАВЛЕНО: Абсолютное позиционирование точек для идеального рендеринга в PDF
 function dotsHtml(n) {
   if (!n) return "";
-  let h = '<div class="dots">';
   const pos = DICE_POS[n] || DICE_POS[8];
+  let h = '<div style="position:relative; width:14px; height:14px; margin:0 auto;">';
   for (let k = 0; k < n; k++) {
     const p = pos[k] || [2,2];
-    h += `<i style="grid-row:${p[0]};grid-column:${p[1]}"></i>`;
+    const top = (p[0] - 1) * 4.5 + 0.5;
+    const left = (p[1] - 1) * 4.5 + 0.5;
+    h += `<i style="position:absolute; top:${top}px; left:${left}px; width:3px; height:3px; background:#000; border-radius:50%; -webkit-print-color-adjust:exact; print-color-adjust:exact;"></i>`;
   }
   return h + "</div>";
 }
@@ -608,7 +610,7 @@ function exportExcel() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-// Исправленная генерация PDF (высокое качество, без обрезков)
+// ИСПРАВЛЕНО: Генерация PDF без обрезков
 function exportPDF() {
   if (!S.groupInfo) return;
   const btn = $("btnPDF");
@@ -616,36 +618,50 @@ function exportPDF() {
   btn.innerText = "Генерация...";
   btn.disabled = true;
 
+  // Принудительно прокручиваем страницу в левый верхний угол перед захватом
+  const scrollX = window.scrollX;
+  const scrollY = window.scrollY;
+  window.scrollTo(0, 0);
+
   const element = buildPrintRoot();
-  if (!element) { btn.innerText = orig; btn.disabled = false; return; }
+  if (!element) { 
+    btn.innerText = orig; btn.disabled = false; 
+    window.scrollTo(scrollX, scrollY); 
+    return; 
+  }
 
   const opt = {
     margin: [5, 5, 5, 5],
     filename: `Журнал_${(S.groupInfo.name||"group").replace(/ /g, '_')}_${monthKey()}.pdf`,
-    image: { type: 'jpeg', quality: 1 }, // Максимальное качество
+    image: { type: 'jpeg', quality: 1 },
     html2canvas: { 
-      scale: 3, // Высокое разрешение
+      scale: 3,
       useCORS: true, 
-      scrollX: 0, 
-      scrollY: 0, 
-      windowWidth: 1084, // Фиксируем ширину под A4 Landscape
       backgroundColor: '#ffffff',
-      letterRendering: true
+      scrollX: 0,
+      scrollY: 0
     },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
-    pagebreak: { mode: ['css', 'legacy'] } // Запрещаем разрывы
+    pagebreak: { mode: ['css', 'legacy'] }
   };
 
-  const done = () => { btn.innerText = orig; btn.disabled = false; };
+  const done = () => { 
+    btn.innerText = orig; 
+    btn.disabled = false; 
+    window.scrollTo(scrollX, scrollY); // Возвращаем прокрутку обратно
+  };
+  
   html2pdf().set(opt).from(element).save().then(done).catch(err => {
-    done(); toast("Ошибка при создании PDF");
+    console.error(err);
+    done(); 
+    toast("Ошибка при создании PDF");
   });
 }
 
 function doPrint() { buildPrintRoot(); window.print(); }
 window.addEventListener("beforeprint", buildPrintRoot);
 
-// Отправка в Telegram (исправлено)
+// Отправка в Telegram
 function sendToTelegram() {
   if (!S.groupInfo) return;
   
@@ -656,6 +672,10 @@ function sendToTelegram() {
   btn.innerHTML = "Формируем PDF...";
   btn.disabled = true;
 
+  const scrollX = window.scrollX;
+  const scrollY = window.scrollY;
+  window.scrollTo(0, 0);
+
   const element = buildPrintRoot();
   
   const opt = {
@@ -664,10 +684,9 @@ function sendToTelegram() {
     html2canvas: { 
       scale: 3, 
       useCORS: true, 
-      scrollX: 0, 
-      scrollY: 0, 
-      windowWidth: 1084, 
-      backgroundColor: '#ffffff' 
+      backgroundColor: '#ffffff',
+      scrollX: 0,
+      scrollY: 0
     },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
     pagebreak: { mode: ['css', 'legacy'] }
@@ -700,7 +719,14 @@ function sendToTelegram() {
     } finally {
       btn.innerHTML = orig;
       btn.disabled = false;
+      window.scrollTo(scrollX, scrollY);
     }
+  }).catch(err => {
+    console.error(err);
+    toast("Ошибка при создании PDF");
+    btn.innerHTML = orig;
+    btn.disabled = false;
+    window.scrollTo(scrollX, scrollY);
   });
 }
 
