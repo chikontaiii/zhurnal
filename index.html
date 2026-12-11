@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Журнал посещаемости ПКС</title>
+<title>Журнал посещаемости ПКС КГТУ</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
-/* ... CSS оставляем без изменений ... */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eceff3;color:#111}
@@ -131,8 +130,9 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
 </div>
 
 <div class="controls noprint">
-  <!-- Временный выбор группы (пока нет привязки аккаунтов) -->
-  <select id="selGroup" style="max-width:200px; font-weight:bold; border-color:#2563eb;"></select>
+  <select id="selGroup" style="max-width:200px; font-weight:bold; border-color:#2563eb;">
+    <option value="">Загрузка групп...</option>
+  </select>
   
   <button class="nav" id="prev" aria-label="Предыдущий месяц">‹</button>
   <select id="selMonth"></select>
@@ -243,7 +243,6 @@ const DICE_POS = {
 
 let db = null, auth = null, user = null, unsub = null;
 const now = new Date();
-// Глобальное состояние
 const S = { 
   year: now.getFullYear(), 
   month: now.getMonth(), 
@@ -252,9 +251,9 @@ const S = {
   tab: "mark", 
   loadErr: "", 
   pendingEx: {},
-  groupId: "", // Текущая группа
-  groupInfo: null, // Данные группы (студенты, куратор)
-  students: [] // Массив студентов текущей группы
+  groupId: "", 
+  groupInfo: null, 
+  students: [] 
 };
 let cellEdit = null, toastTimer = null;
 
@@ -262,7 +261,7 @@ const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
 const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
 const monthKey = () => `${S.year}-${pad(S.month + 1)}`;
-const canEdit = () => !!user; // Пока просто проверка на вход
+const canEdit = () => !!user; 
 const cell = (i, d) => (S.data[i] && S.data[i][d]) || { n: 0, e: 0 };
 const dateStr = d => `${S.year}-${pad(S.month + 1)}-${pad(d)}`;
 const toHours = p => p ? p * 2 : "";
@@ -270,26 +269,33 @@ const toHours = p => p ? p * 2 : "";
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 }
+
 async function initFirebase() {
   const b = "https://www.gstatic.com/firebasejs/10.12.2/";
   await loadScript(b + "firebase-app-compat.js");
   await Promise.all([loadScript(b + "firebase-auth-compat.js"), loadScript(b + "firebase-firestore-compat.js")]);
   firebase.initializeApp(FIREBASE_CONFIG);
   auth = firebase.auth(); db = firebase.firestore();
-  auth.onAuthStateChanged(u => { user = u; renderAuth(); loadGroup(S.groupId); });
+  auth.onAuthStateChanged(u => { user = u; renderAuth(); });
 }
 
-// Загрузка списка групп для селектора
 async function loadGroupsList() {
   try {
     const snap = await db.collection("groups").get();
     let opts = "";
     snap.forEach(doc => {
       const g = doc.data();
-      opts += `<option value="${doc.id}">${g.name}</option>`;
+      opts += `<option value="${doc.id}">${g.name || doc.id}</option>`;
     });
+    if (!opts) {
+      $("selGroup").innerHTML = '<option value="">Нет групп в базе</option>';
+      $("banner").hidden = false;
+      $("banner").className = "banner err noprint";
+      $("banner").textContent = "База данных пуста. Запустите скрипт из консоли, чтобы создать 17 групп.";
+      return;
+    }
     $("selGroup").innerHTML = opts;
-    // По умолчанию выбираем ПКС 7-24, если есть
+    
     if (snap.docs.find(d => d.id === "PKS-7-24")) {
       $("selGroup").value = "PKS-7-24";
       S.groupId = "PKS-7-24";
@@ -297,43 +303,44 @@ async function loadGroupsList() {
       S.groupId = snap.docs[0].id;
       $("selGroup").value = S.groupId;
     }
+    loadGroup(S.groupId);
   } catch(e) {
     console.error("Ошибка загрузки групп:", e);
-    toast("Ошибка загрузки списка групп");
+    $("selGroup").innerHTML = '<option value="">Ошибка загрузки</option>';
   }
 }
 
-// Загрузка конкретной группы и ее журнала
 async function loadGroup(groupId) {
   if (!groupId || !db) return;
   S.groupId = groupId;
   if (unsub) { unsub(); unsub = null; }
   
   try {
-    // 1. Получаем инфо о группе
     const doc = await db.collection("groups").doc(groupId).get();
     if (doc.exists) {
       S.groupInfo = doc.data();
       S.students = S.groupInfo.students || [];
       
-      // Обновляем UI
-      $("groupTitle").textContent = S.groupInfo.name;
-      $("courseTitle").textContent = S.groupInfo.course;
+      $("groupTitle").textContent = S.groupInfo.name || groupId;
+      $("courseTitle").textContent = S.groupInfo.course || "-";
       $("curatorName").textContent = S.groupInfo.curator || "Не назначен";
       $("selStudent").innerHTML = '<option value="">-- Выберите студента --</option>' + 
         S.students.map((name, i) => `<option value="${i}">${name}</option>`).join("");
       
-      // 2. Подписываемся на журнал
       S.data = {};
       unsub = db.collection("groups").doc(groupId).collection("journals").doc(monthKey()).onSnapshot(
         snap => { S.data = (snap.exists && snap.data().data) || {}; renderAll(); },
-        err => { S.loadErr = "Ошибка загрузки: " + err.message; renderAll(); }
+        err => { 
+          S.loadErr = "Ошибка загрузки журнала: " + err.message; 
+          renderAuth(); 
+        }
       );
     } else {
       toast("Группа не найдена в базе!");
     }
   } catch(e) {
     console.error(e);
+    toast("Ошибка загрузки группы");
   }
 }
 
@@ -469,6 +476,7 @@ function renderAuth() {
   $("who").textContent = user ? user.email : "просмотр";
   const bn = $("banner");
   if (S.loadErr) { bn.hidden = false; bn.className = "banner err noprint"; bn.textContent = S.loadErr; }
+  else if (bn.textContent.includes("База данных пуста")) { /* Оставляем */ }
   else bn.hidden = true;
 }
 
@@ -481,7 +489,7 @@ function gotoMonth(y, m) {
   const t = new Date();
   S.day = (t.getFullYear() === y && t.getMonth() === m) ? t.getDate() : 1;
   $("selMonth").value = m; $("selYear").value = y;
-  loadGroup(S.groupId); // Перезагружаем журнал для нового месяца
+  loadGroup(S.groupId); 
 }
 
 function xlsDots(n) {
@@ -550,7 +558,7 @@ function exportExcel() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `Журнал_${S.groupInfo.name.replace(/ /g, '_')}_${monthKey()}.xls`;
+  a.download = `Журнал_${(S.groupInfo.name||"group").replace(/ /g, '_')}_${monthKey()}.xls`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -569,7 +577,7 @@ function exportPDF() {
 
   const opt = {
     margin: [5, 5, 5, 5],
-    filename: `Журнал_${S.groupInfo.name.replace(/ /g, '_')}_${monthKey()}.pdf`,
+    filename: `Журнал_${(S.groupInfo.name||"group").replace(/ /g, '_')}_${monthKey()}.pdf`,
     image: { type: 'jpeg', quality: 0.98 },
     html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 1100, backgroundColor: '#ffffff' },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
@@ -667,16 +675,13 @@ function init() {
     catch (err) { $("lErr").textContent = "Неверный email или пароль"; }
   };
 
-  // Запуск
   (async function() {
     try {
       await initFirebase();
-      // Ждем инициализации Auth
       auth.onAuthStateChanged(async (u) => {
         user = u;
         renderAuth();
         await loadGroupsList();
-        if (S.groupId) loadGroup(S.groupId);
       });
     } catch(e) {
       console.error("Firebase Init Error:", e);
@@ -686,6 +691,7 @@ function init() {
     }
   })();
 }
+init();
 </script>
 </body>
 </html>
