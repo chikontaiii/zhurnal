@@ -43,6 +43,8 @@ button{cursor:pointer}
 .btn.green{background:#16a34a;color:#fff;border-color:#16a34a}
 .btn.red{background:#fff;color:#dc2626;border-color:#dc2626}
 .btn-submit{width:100%;height:46px;background:#9f1239;color:#fff;border:none;font-weight:600;border-radius:10px;margin-top:6px;font-size:15px}
+.btn-send{width:100%;height:52px;background:#0088cc;color:#fff;border:none;font-weight:bold;border-radius:10px;margin:20px 0;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 10px rgba(0,136,204,0.3)}
+.btn-send:hover{background:#0077b3}
 .empty{padding:16px;text-align:center;color:#777;font-size:14px}
 .hint{font-size:13px;color:#666;margin:6px 0}
 dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,380px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
@@ -203,6 +205,14 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
   <div class="curator">Куратор ____________________ <span id="curatorName">...</span></div>
 </div>
 
+<!-- Кнопка сдачи ведомости -->
+<div class="noprint" id="sendWrapper" style="display:none; max-width:800px; margin: 0 auto 30px;">
+  <button class="btn-send" id="btnSendReport">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+    СДАТЬ ВЕДОМОСТЬ ЗАВУЧУ
+  </button>
+</div>
+
 <div id="printRoot" aria-hidden="true"></div>
 
 <dialog id="dlgCell">
@@ -288,7 +298,7 @@ async function initFirebase() {
         const udata = doc.data();
         S.role = udata.role || "starosta";
         S.userName = udata.name || u.email;
-        S.groupId = udata.groupId || ""; // Если староста, у него сразу будет его группа
+        S.groupId = udata.groupId || ""; 
       }
     } else {
       S.role = ""; S.userName = ""; S.groupId = "";
@@ -311,17 +321,13 @@ async function loadGroupsList() {
     selG.innerHTML = opts;
     
     if (S.role === "starosta") {
-      // Староста видит только свою группу
       selG.style.display = "none";
-      S.groupId = S.groupId || "PKS-7-24"; // фолбэк
+      S.groupId = S.groupId || "PKS-7-24";
       selG.value = S.groupId;
       loadGroup(S.groupId);
     } else {
-      // Админ и Завуч видят все группы
       selG.style.display = "block";
-      if (!S.groupId) {
-        S.groupId = snap.docs[0] ? snap.docs[0].id : "";
-      }
+      if (!S.groupId) S.groupId = snap.docs[0] ? snap.docs[0].id : "";
       selG.value = S.groupId;
       loadGroup(S.groupId);
     }
@@ -340,7 +346,7 @@ async function loadGroup(groupId) {
     const doc = await db.collection("groups").doc(groupId).get();
     if (doc.exists) {
       S.groupInfo = doc.data();
-      S.groupInfo.id = doc.id; // Сохраняем ID для проверки прав
+      S.groupInfo.id = doc.id; 
       S.students = S.groupInfo.students || [];
       
       $("groupTitle").textContent = S.groupInfo.name || groupId;
@@ -443,6 +449,12 @@ function renderTable() {
   $("tbl").innerHTML = tableInner(false);
   $("sheet").classList.toggle("canedit", canEdit());
   $("monTitle").textContent = monthTitleText();
+  
+  if (canEdit() && (S.role === "starosta" || S.role === "admin")) {
+    $("sendWrapper").style.display = "block";
+  } else {
+    $("sendWrapper").style.display = "none";
+  }
 }
 
 function buildPrintRoot() {
@@ -613,6 +625,56 @@ function exportPDF() {
 function doPrint() { buildPrintRoot(); window.print(); }
 window.addEventListener("beforeprint", buildPrintRoot);
 
+// Логика отправки ведомости в Telegram через Google Apps Script
+function sendToTelegram() {
+  if (!S.groupInfo) return;
+  
+  // ТВОЙ URL ИЗ GOOGLE APPS SCRIPT
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbw25AqxfNsNqzYXnKlMwNgKsqg_JpCYVoNFuqCtGqA2Pa3y-ZdLLg4E1SkW52m2i171/exec";
+
+  const btn = $("btnSendReport");
+  const orig = btn.innerHTML;
+  btn.innerHTML = "Формируем PDF...";
+  btn.disabled = true;
+
+  const element = buildPrintRoot();
+  
+  html2pdf().set({
+    margin: [5, 5, 5, 5],
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 1100, backgroundColor: '#ffffff' },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+  }).from(element).outputPdf('datauristring').then(async (pdfBase64) => {
+    btn.innerHTML = "Отправка в Telegram...";
+    
+    try {
+      const response = await fetch(GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          groupId: S.groupId,
+          groupName: S.groupInfo.name,
+          month: monthKey(),
+          pdf: pdfBase64
+        }),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+      });
+      
+      const result = await response.json();
+      if (result.success) {
+        toast("✅ Ведомость успешно отправлена в Telegram!");
+      } else {
+        toast("❌ Ошибка Telegram: " + result.error);
+      }
+    } catch (e) {
+      console.error(e);
+      toast("Ошибка отправки! Проверь интернет.");
+    } finally {
+      btn.innerHTML = orig;
+      btn.disabled = false;
+    }
+  });
+}
+
 function init() {
   $("selMonth").innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
   let ys = ""; for (let y = now.getFullYear() - 2; y <= now.getFullYear() + 4; y++) ys += `<option>${y}</option>`;
@@ -628,6 +690,7 @@ function init() {
   $("btnPrint").onclick = doPrint;
   $("btnExcel").onclick = exportExcel;
   $("btnPDF").onclick = exportPDF;
+  $("btnSendReport").onclick = sendToTelegram;
 
   $("tabMark").onclick = () => { S.tab = "mark"; renderPanel(); };
   $("tabEx").onclick = () => { S.tab = "ex"; renderPanel(); };
