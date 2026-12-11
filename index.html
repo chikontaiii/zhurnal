@@ -14,7 +14,8 @@ button{cursor:pointer}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#1f2937;color:#fff}
 .topbar .brand{font-size:15px}
 .topbar button{background:#374151;color:#fff;border:0;border-radius:8px;padding:8px 12px}
-.topbar .who{font-size:12px;opacity:.8;margin-right:8px}
+.topbar .who{font-size:12px;opacity:.8;margin-right:8px;text-align:right;line-height:1.2}
+.topbar .role-badge{background:#2563eb;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:bold}
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px}
 .controls select,.controls button{height:42px;border-radius:10px;border:1px solid #c5cbd3;background:#fff;padding:0 12px}
 .controls .nav{width:42px;padding:0;font-size:22px}
@@ -126,12 +127,15 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
 
 <div class="topbar noprint">
   <div class="brand">Журнал посещаемости · <b>ПКС КГТУ</b></div>
-  <div><span class="who" id="who"></span><button id="btnAuth"></button></div>
+  <div style="display:flex; align-items:center; gap:8px;">
+    <div class="who" id="who"></div>
+    <button id="btnAuth"></button>
+  </div>
 </div>
 
 <div class="controls noprint">
-  <select id="selGroup" style="max-width:200px; font-weight:bold; border-color:#2563eb;">
-    <option value="">Загрузка групп...</option>
+  <select id="selGroup" style="max-width:200px; font-weight:bold; border-color:#2563eb; display:none;">
+    <option value="">Загрузка...</option>
   </select>
   
   <button class="nav" id="prev" aria-label="Предыдущий месяц">‹</button>
@@ -244,16 +248,10 @@ const DICE_POS = {
 let db = null, auth = null, user = null, unsub = null;
 const now = new Date();
 const S = { 
-  year: now.getFullYear(), 
-  month: now.getMonth(), 
-  day: now.getDate(), 
-  data: {}, 
-  tab: "mark", 
-  loadErr: "", 
-  pendingEx: {},
-  groupId: "", 
-  groupInfo: null, 
-  students: [] 
+  year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), 
+  data: {}, tab: "mark", loadErr: "", pendingEx: {},
+  groupId: "", groupInfo: null, students: [],
+  role: "", userName: ""
 };
 let cellEdit = null, toastTimer = null;
 
@@ -261,7 +259,12 @@ const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
 const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
 const monthKey = () => `${S.year}-${pad(S.month + 1)}`;
-const canEdit = () => !!user; 
+const canEdit = () => {
+  if (!user) return false;
+  if (S.role === "admin" || S.role === "manager") return true;
+  if (S.role === "starosta" && S.groupInfo && S.groupInfo.id === S.groupId) return true;
+  return false; 
+};
 const cell = (i, d) => (S.data[i] && S.data[i][d]) || { n: 0, e: 0 };
 const dateStr = d => `${S.year}-${pad(S.month + 1)}-${pad(d)}`;
 const toHours = p => p ? p * 2 : "";
@@ -276,7 +279,23 @@ async function initFirebase() {
   await Promise.all([loadScript(b + "firebase-auth-compat.js"), loadScript(b + "firebase-firestore-compat.js")]);
   firebase.initializeApp(FIREBASE_CONFIG);
   auth = firebase.auth(); db = firebase.firestore();
-  auth.onAuthStateChanged(u => { user = u; renderAuth(); });
+  
+  auth.onAuthStateChanged(async (u) => { 
+    user = u; 
+    if (u) {
+      const doc = await db.collection("users").doc(u.uid).get();
+      if (doc.exists) {
+        const udata = doc.data();
+        S.role = udata.role || "starosta";
+        S.userName = udata.name || u.email;
+        S.groupId = udata.groupId || ""; // Если староста, у него сразу будет его группа
+      }
+    } else {
+      S.role = ""; S.userName = ""; S.groupId = "";
+    }
+    renderAuth(); 
+    await loadGroupsList();
+  });
 }
 
 async function loadGroupsList() {
@@ -287,26 +306,28 @@ async function loadGroupsList() {
       const g = doc.data();
       opts += `<option value="${doc.id}">${g.name || doc.id}</option>`;
     });
-    if (!opts) {
-      $("selGroup").innerHTML = '<option value="">Нет групп в базе</option>';
-      $("banner").hidden = false;
-      $("banner").className = "banner err noprint";
-      $("banner").textContent = "База данных пуста. Запустите скрипт из консоли, чтобы создать 17 групп.";
-      return;
-    }
-    $("selGroup").innerHTML = opts;
     
-    if (snap.docs.find(d => d.id === "PKS-7-24")) {
-      $("selGroup").value = "PKS-7-24";
-      S.groupId = "PKS-7-24";
-    } else if (snap.docs.length > 0) {
-      S.groupId = snap.docs[0].id;
-      $("selGroup").value = S.groupId;
+    const selG = $("selGroup");
+    selG.innerHTML = opts;
+    
+    if (S.role === "starosta") {
+      // Староста видит только свою группу
+      selG.style.display = "none";
+      S.groupId = S.groupId || "PKS-7-24"; // фолбэк
+      selG.value = S.groupId;
+      loadGroup(S.groupId);
+    } else {
+      // Админ и Завуч видят все группы
+      selG.style.display = "block";
+      if (!S.groupId) {
+        S.groupId = snap.docs[0] ? snap.docs[0].id : "";
+      }
+      selG.value = S.groupId;
+      loadGroup(S.groupId);
     }
-    loadGroup(S.groupId);
   } catch(e) {
-    console.error("Ошибка загрузки групп:", e);
-    $("selGroup").innerHTML = '<option value="">Ошибка загрузки</option>';
+    console.error(e);
+    toast("Ошибка загрузки групп");
   }
 }
 
@@ -319,6 +340,7 @@ async function loadGroup(groupId) {
     const doc = await db.collection("groups").doc(groupId).get();
     if (doc.exists) {
       S.groupInfo = doc.data();
+      S.groupInfo.id = doc.id; // Сохраняем ID для проверки прав
       S.students = S.groupInfo.students || [];
       
       $("groupTitle").textContent = S.groupInfo.name || groupId;
@@ -330,17 +352,11 @@ async function loadGroup(groupId) {
       S.data = {};
       unsub = db.collection("groups").doc(groupId).collection("journals").doc(monthKey()).onSnapshot(
         snap => { S.data = (snap.exists && snap.data().data) || {}; renderAll(); },
-        err => { 
-          S.loadErr = "Ошибка загрузки журнала: " + err.message; 
-          renderAuth(); 
-        }
+        err => { S.loadErr = "Ошибка журнала: " + err.message; renderAuth(); }
       );
-    } else {
-      toast("Группа не найдена в базе!");
     }
   } catch(e) {
     console.error(e);
-    toast("Ошибка загрузки группы");
   }
 }
 
@@ -350,7 +366,6 @@ function save(changes) {
     S.data[c.i][c.d] = { n: c.n, e: c.e };
   });
   renderAll();
-  
   if (db && S.groupId) {
     const patch = {};
     changes.forEach(c => { (patch[c.i] = patch[c.i] || {})[c.d] = { n: c.n, e: c.e }; });
@@ -473,10 +488,16 @@ function renderAuth() {
   const b = $("btnAuth");
   b.hidden = false; 
   b.textContent = user ? "Выйти" : "Войти"; 
-  $("who").textContent = user ? user.email : "просмотр";
+  
+  if (user) {
+    let roleRu = S.role === "admin" ? "Админ" : S.role === "manager" ? "Завуч" : "Староста";
+    $("who").innerHTML = `<b>${S.userName || user.email}</b><br><span class="role-badge">${roleRu}</span>`;
+  } else {
+    $("who").textContent = "просмотр";
+  }
+  
   const bn = $("banner");
   if (S.loadErr) { bn.hidden = false; bn.className = "banner err noprint"; bn.textContent = S.loadErr; }
-  else if (bn.textContent.includes("База данных пуста")) { /* Оставляем */ }
   else bn.hidden = true;
 }
 
@@ -678,16 +699,8 @@ function init() {
   (async function() {
     try {
       await initFirebase();
-      auth.onAuthStateChanged(async (u) => {
-        user = u;
-        renderAuth();
-        await loadGroupsList();
-      });
     } catch(e) {
       console.error("Firebase Init Error:", e);
-      $("banner").hidden = false;
-      $("banner").className = "banner err noprint";
-      $("banner").textContent = "Не удалось подключить Firebase.";
     }
   })();
 }
