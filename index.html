@@ -20,6 +20,7 @@ button{cursor:pointer}
 .controls select,.controls button{height:42px;border-radius:10px;border:1px solid #c5cbd3;background:#fff;padding:0 12px}
 .controls .nav{width:42px;padding:0;font-size:22px}
 .controls .primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.controls .purple{background:#8b5cf6;color:#fff;border-color:#8b5cf6;}
 .banner{margin:0 14px 10px;padding:10px 12px;border-radius:10px;background:#fff7e0;border:1px solid #f0d58a;font-size:14px}
 .banner.err{background:#fde8e8;border-color:#f3b0b0}
 .card{margin:0 14px 12px;background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.12);overflow:hidden}
@@ -52,7 +53,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog h3{margin:0 0 4px;font-size:17px}
 dialog .sub{font-size:13px;color:#666;margin-bottom:14px}
 dialog .field{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
-dialog input[type=email],dialog input[type=password]{width:100%;height:44px;border:1px solid #c5cbd3;border-radius:10px;padding:0 12px;margin-bottom:10px}
+dialog input[type=email],dialog input[type=password],dialog textarea{width:100%;height:44px;border:1px solid #c5cbd3;border-radius:10px;padding:0 12px;margin-bottom:10px;font-family:inherit;}
+dialog textarea{height:80px;padding:10px 12px;resize:none;}
 dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:50;max-width:92vw;font-size:14px}
 .toast button{background:none;border:0;color:#93c5fd;font-weight:700;font-size:14px}
@@ -79,6 +81,21 @@ th.n,th.nm{position:sticky;background:#fff;z-index:3}
 tfoot td { background: #e5e7eb !important; font-weight: bold; font-size: 14px; }
 tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
 .curator{margin-top:18px;font-weight:700;font-size:16px;text-align:center}
+
+/* Стили для панели завуча */
+.mgr-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+.mgr-table th, .mgr-table td { padding: 8px; border: 1px solid #e5e7eb; text-align: left; }
+.mgr-table th { background: #f3f4f6; font-weight: bold; }
+.status-badge { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+.status-none { background: #e5e7eb; color: #374151; }
+.status-sent { background: #dbeafe; color: #1e40af; }
+.status-accepted { background: #dcfce7; color: #166534; }
+.status-rejected { background: #fee2e2; color: #991b1b; }
+.mgr-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.mgr-actions button { padding: 4px 8px; font-size: 12px; border-radius: 6px; border: 0; cursor: pointer; color: #fff; }
+.btn-accept { background: #16a34a; }
+.btn-reject { background: #dc2626; }
+
 @media (max-width: 768px) {
   .sheet { margin: 0 4px 12px; padding: 6px 4px; }
   .title { font-size: 13px; }
@@ -93,27 +110,13 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
   tfoot td { font-size: 11px; }
 }
 
-/* ИСПРАВЛЕНО: Ширина контейнера уменьшена до 1050px для идеального вписывания в A4 */
-#printRoot {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1050px; 
-  background: #fff;
-  z-index: -9999;
-  opacity: 0.01;
-  pointer-events: none;
-}
+#printRoot { position: absolute; left: 0; top: 0; width: 1050px; background: #fff; z-index: -9999; opacity: 0.01; pointer-events: none; }
 .prt{width:1050px;background:#fff;color:#000;font-family:"Times New Roman",Times,serif}
 .prt .title{font-size:15px;font-weight:700;margin:0 0 6px;padding:0;text-align:left}
 .prt .title u{min-width:0;padding:0 4px}
 .prt .title .mon{margin-left:10px}
-
-/* ЖЕСТКАЯ ФИКСАЦИЯ ТАБЛИЦЫ ДЛЯ PDF */
 .prt table{min-width:0 !important;width:100% !important;table-layout:fixed !important;border-collapse:collapse !important;background:#fff !important;}
 .prt th, .prt td{border:1px solid #000 !important;padding:0 !important;font-size:11px !important;height:19px !important;text-align:center !important;vertical-align:middle !important;background:#fff !important;position:static !important;left:auto !important;z-index:auto !important;}
-
-/* Немного сузил колонки, чтобы всё влезло */
 .prt th.n, .prt td.n { width: 25px !important; }
 .prt th.nm, .prt td.nm { width: 180px !important; text-align: left !important; padding: 0 4px !important; white-space: nowrap !important; overflow: hidden !important; }
 .prt th.d, .prt td.d { width: auto !important; }
@@ -121,9 +124,7 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
 .prt th.itogo { border: 0 !important; background: transparent !important; height: 16px !important; font-size: 10px !important; }
 .prt td.off { background: #d0d0d0 !important; }
 .prt tfoot td { font-size: 11px !important; height: 20px !important; background: #e5e7eb !important; font-weight: bold !important; }
-
 .prt .curator{font-size:14px;margin-top:12px}
-
 @page{size:A4 landscape;margin:7mm}
 @media print{
   html,body{background:#fff}
@@ -153,6 +154,8 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
   <select id="selMonth"></select>
   <select id="selYear"></select>
   <button class="nav" id="next" aria-label="Следующий месяц">›</button>
+
+  <button class="primary purple" id="btnManager" style="display:none; margin-left:10px;">📊 Панель завуча</button>
 
   <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
     <button class="primary" id="btnExcel" style="background:#16a34a; border-color:#16a34a;">📥 Скачать Excel</button>
@@ -222,6 +225,37 @@ tfoot td.tot { background: #d1d5db !important; font-size: 15px; }
 
 <div id="printRoot" aria-hidden="true"></div>
 
+<!-- Модальное окно панели завуча -->
+<dialog id="dlgManager" style="width:min(98vw,800px); max-height:90vh;">
+  <h3>📊 Сводка по сдаче ведомостей</h3>
+  <div class="sub" id="mgrSub">Загрузка данных...</div>
+  <div style="overflow-y:auto; max-height:60vh;">
+    <table class="mgr-table">
+      <thead>
+        <tr>
+          <th>Группа</th>
+          <th>Куратор</th>
+          <th>Статус</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody id="mgrTableBody"></tbody>
+    </table>
+  </div>
+  <div class="acts" style="margin-top:20px;"><button class="btn" id="mgrClose">Закрыть</button></div>
+</dialog>
+
+<!-- Модальное окно отклонения ведомости -->
+<dialog id="dlgReject">
+  <h3>Вернуть на доработку</h3>
+  <div class="sub">Укажите причину возврата (староста увидит этот комментарий).</div>
+  <textarea id="rejectComment" placeholder="Например: Исправьте пропуски за 5 декабря..."></textarea>
+  <div class="acts">
+    <button class="btn" id="rejectCancel">Отмена</button>
+    <button class="btn red" id="rejectOk">Вернуть</button>
+  </div>
+</dialog>
+
 <dialog id="dlgCell">
   <h3 id="cellTitle"></h3>
   <div class="sub" id="cellSub"></div>
@@ -268,7 +302,8 @@ const S = {
   year: now.getFullYear(), month: now.getMonth(), day: now.getDate(), 
   data: {}, tab: "mark", loadErr: "", pendingEx: {},
   groupId: "", groupInfo: null, students: [],
-  role: "", userName: ""
+  role: "", userName: "",
+  rejectTarget: null
 };
 let cellEdit = null, toastTimer = null;
 
@@ -329,11 +364,13 @@ async function loadGroupsList() {
     
     if (S.role === "starosta") {
       selG.style.display = "none";
+      $("btnManager").style.display = "none";
       S.groupId = S.groupId || "PKS-7-24";
       selG.value = S.groupId;
       loadGroup(S.groupId);
     } else {
       selG.style.display = "block";
+      $("btnManager").style.display = (S.role === "admin" || S.role === "manager") ? "inline-block" : "none";
       if (!S.groupId) S.groupId = snap.docs[0] ? snap.docs[0].id : "";
       selG.value = S.groupId;
       loadGroup(S.groupId);
@@ -444,7 +481,6 @@ function tableInner(forPrint) {
   });
 
   h += '</tbody><tfoot><tr>';
-  // Убрали текст "ВСЕГО ПО ГРУППЕ", оставили просто пустую ячейку
   h += '<td colspan="33" style="text-align:right; padding-right:12px; border-right:0;"></td>';
   h += `<td class="tot" style="border-left:0;">${toHours(totalEx)}</td>`;
   h += `<td class="tot">${toHours(totalUn)}</td>`;
@@ -469,7 +505,6 @@ function renderTable() {
 
 function buildPrintRoot() {
   if (!S.groupInfo) return null;
-  // Убрали div с легендой (подписями точек)
   $("printRoot").innerHTML =
     '<div class="prt">' +
       `<div class="title">Ведомость посещаемости группы <u>${S.groupInfo.name}</u> курс <u>${S.groupInfo.course}</u><span class="mon">${monthTitleText()}</span></div>` +
@@ -570,7 +605,7 @@ function exportExcel() {
   html += '<col style="width:60px"><col style="width:60px">';
 
   html += `<tr><td class="noborder" colspan="${cols}" style="font-size:12pt;font-weight:bold;border:none;text-align:left">Ведомость посещаемости группы ${S.groupInfo.name}, курс ${S.groupInfo.course} — ${monthTitleText()}</td></tr>`;
-  html += `<tr><td class="noborder" colspan="${cols}" style="border:none;text-align:left"></td></tr>`; // Пустая строка вместо легенды
+  html += `<tr><td class="noborder" colspan="${cols}" style="border:none;text-align:left"></td></tr>`;
 
   html += '<tr><th>№</th><th>ФИО</th>';
   for (let d = 1; d <= dim; d++) html += `<th>${d}</th>`;
@@ -592,7 +627,7 @@ function exportExcel() {
     totalUn += un;
   });
 
-  html += `<tr><td colspan="${2 + dim}" style="text-align:right;font-weight:bold;background:#e5e7eb"></td>`; // Убрали текст
+  html += `<tr><td colspan="${2 + dim}" style="text-align:right;font-weight:bold;background:#e5e7eb"></td>`;
   html += `<td class="tot" style="background:#d1d5db">${toHours(totalEx)}</td><td class="tot" style="background:#d1d5db">${toHours(totalUn)}</td></tr>`;
   html += `<tr><td class="noborder" colspan="${cols}" style="border:none;text-align:left;height:30px;font-weight:bold">Куратор ____________________ ${S.groupInfo.curator || ""}</td></tr>`;
   html += '</table></body></html>';
@@ -630,36 +665,21 @@ function exportPDF() {
     margin: [5, 5, 5, 5],
     filename: `Журнал_${(S.groupInfo.name||"group").replace(/ /g, '_')}_${monthKey()}.pdf`,
     image: { type: 'jpeg', quality: 1 },
-    html2canvas: { 
-      scale: 3,
-      useCORS: true, 
-      backgroundColor: '#ffffff',
-      scrollX: 0,
-      scrollY: 0
-    },
+    html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
     pagebreak: { mode: ['css', 'legacy'] }
   };
 
-  const done = () => { 
-    btn.innerText = orig; 
-    btn.disabled = false; 
-    window.scrollTo(scrollX, scrollY); 
-  };
-  
-  html2pdf().set(opt).from(element).save().then(done).catch(err => {
-    console.error(err);
-    done(); 
-    toast("Ошибка при создании PDF");
-  });
+  const done = () => { btn.innerText = orig; btn.disabled = false; window.scrollTo(scrollX, scrollY); };
+  html2pdf().set(opt).from(element).save().then(done).catch(err => { done(); toast("Ошибка при создании PDF"); });
 }
 
 function doPrint() { buildPrintRoot(); window.print(); }
 window.addEventListener("beforeprint", buildPrintRoot);
 
+// Отправка в Telegram + запись статуса в базу
 function sendToTelegram() {
   if (!S.groupInfo) return;
-  
   const GAS_URL = "https://script.google.com/macros/s/AKfycbw25AqxfNsNqzYXnKlMwNgKsqg_JpCYVoNFuqCtGqA2Pa3y-ZdLLg4E1SkW52m2i171/exec";
 
   const btn = $("btnSendReport");
@@ -676,13 +696,7 @@ function sendToTelegram() {
   const opt = {
     margin: [5, 5, 5, 5],
     image: { type: 'jpeg', quality: 1 },
-    html2canvas: { 
-      scale: 3, 
-      useCORS: true, 
-      backgroundColor: '#ffffff',
-      scrollX: 0,
-      scrollY: 0
-    },
+    html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
     pagebreak: { mode: ['css', 'legacy'] }
   };
@@ -691,6 +705,15 @@ function sendToTelegram() {
     btn.innerHTML = "Отправка в Telegram...";
     
     try {
+      // 1. Сначала записываем статус в Firestore
+      await db.collection("groups").doc(S.groupId).collection("submissions").doc(monthKey()).set({
+        status: "sent",
+        sentAt: firebase.firestore.FieldValue.serverTimestamp(),
+        groupName: S.groupInfo.name,
+        comment: ""
+      }, { merge: true });
+
+      // 2. Отправляем в Telegram
       const response = await fetch(GAS_URL, {
         method: 'POST',
         body: JSON.stringify({
@@ -704,7 +727,7 @@ function sendToTelegram() {
       
       const result = await response.json();
       if (result.success) {
-        toast("✅ Ведомость успешно отправлена в Telegram!");
+        toast("✅ Ведомость успешно отправлена завучу!");
       } else {
         toast("❌ Ошибка Telegram: " + result.error);
       }
@@ -725,6 +748,84 @@ function sendToTelegram() {
   });
 }
 
+// ПАНЕЛЬ ЗАВУЧА
+async function openManagerPanel() {
+  $("dlgManager").showModal();
+  $("mgrSub").textContent = `Загрузка данных за ${monthTitleText()}...`;
+  $("mgrTableBody").innerHTML = '<tr><td colspan="4" style="text-align:center;">Загрузка...</td></tr>';
+
+  try {
+    const groupsSnap = await db.collection("groups").get();
+    let html = "";
+    
+    // Сортируем группы по названию
+    const groups = [];
+    groupsSnap.forEach(doc => groups.push({ id: doc.id, ...doc.data() }));
+    groups.sort((a, b) => a.name.localeCompare(b.name));
+
+    for (const g of groups) {
+      const subDoc = await db.collection("groups").doc(g.id).collection("submissions").doc(monthKey()).get();
+      
+      let status = "none";
+      let comment = "";
+      if (subDoc.exists) {
+        status = subDoc.data().status || "sent";
+        comment = subDoc.data().comment || "";
+      }
+
+      let badge = "";
+      if (status === "none") badge = '<span class="status-badge status-none">Не сдано</span>';
+      else if (status === "sent") badge = '<span class="status-badge status-sent">Отправлено</span>';
+      else if (status === "accepted") badge = '<span class="status-badge status-accepted">Принято</span>';
+      else if (status === "rejected") badge = `<span class="status-badge status-rejected" title="${comment}">На доработку</span>`;
+
+      let actions = `<button class="btn" style="padding:4px 8px; font-size:12px; height:26px; margin-right:4px;" onclick="openGroupFromMgr('${g.id}')">Открыть</button>`;
+      
+      if (status === "sent") {
+        actions += `<button class="btn-accept mgr-actions" onclick="changeStatus('${g.id}', 'accepted')">Принять</button>`;
+        actions += `<button class="btn-reject mgr-actions" onclick="rejectSubmission('${g.id}')">Отклонить</button>`;
+      } else if (status === "rejected") {
+        actions += `<button class="btn-accept mgr-actions" onclick="changeStatus('${g.id}', 'accepted')">Принять</button>`;
+      }
+
+      html += `<tr>
+        <td><b>${g.name}</b></td>
+        <td>${g.curator || "—"}</td>
+        <td>${badge}</td>
+        <td class="mgr-actions">${actions}</td>
+      </tr>`;
+    }
+    
+    $("mgrTableBody").innerHTML = html;
+    $("mgrSub").textContent = `Статус сдачи ведомостей за ${monthTitleText()}`;
+  } catch (e) {
+    console.error(e);
+    $("mgrTableBody").innerHTML = '<tr><td colspan="4" style="text-align:center;color:red;">Ошибка загрузки данных</td></tr>';
+  }
+}
+
+function openGroupFromMgr(groupId) {
+  $("dlgManager").close();
+  $("selGroup").value = groupId;
+  loadGroup(groupId);
+}
+
+async function changeStatus(groupId, newStatus) {
+  try {
+    await db.collection("groups").doc(groupId).collection("submissions").doc(monthKey()).update({ status: newStatus, comment: "" });
+    toast("✅ Статус обновлен");
+    openManagerPanel(); // Перезагружаем таблицу
+  } catch (e) {
+    toast("Ошибка обновления статуса");
+  }
+}
+
+function rejectSubmission(groupId) {
+  S.rejectTarget = groupId;
+  $("rejectComment").value = "";
+  $("dlgReject").showModal();
+}
+
 function init() {
   $("selMonth").innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
   let ys = ""; for (let y = now.getFullYear() - 2; y <= now.getFullYear() + 4; y++) ys += `<option>${y}</option>`;
@@ -736,6 +837,22 @@ function init() {
   $("selYear").onchange = () => gotoMonth(+$("selYear").value, S.month);
   $("prev").onclick = () => gotoMonth(S.year, S.month - 1);
   $("next").onclick = () => gotoMonth(S.year, S.month + 1);
+  $("btnManager").onclick = openManagerPanel;
+  $("mgrClose").onclick = () => $("dlgManager").close();
+
+  $("rejectCancel").onclick = () => $("dlgReject").close();
+  $("rejectOk").onclick = async () => {
+    const comment = $("rejectComment").value.trim();
+    if (!comment) { toast("Напишите комментарий"); return; }
+    try {
+      await db.collection("groups").doc(S.rejectTarget).collection("submissions").doc(monthKey()).update({ status: "rejected", comment: comment });
+      $("dlgReject").close();
+      toast("Ведомость возвращена на доработку");
+      openManagerPanel();
+    } catch (e) {
+      toast("Ошибка отклонения");
+    }
+  };
 
   $("btnPrint").onclick = doPrint;
   $("btnExcel").onclick = exportExcel;
